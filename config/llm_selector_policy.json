@@ -1,0 +1,10 @@
+{
+  "policy_version": "llm_selector_policy_v1",
+  "mode": "LLM query expansion + LLM candidate selector + deterministic rule veto",
+  "principles": [
+    "LLM proposes search terms and selects among database-returned candidates.",
+    "LLM cannot change inventory amounts or LCIA calculations.",
+    "Deterministic system-boundary, foreground-connector, unit, and obvious-domain vetoes override the LLM.",
+    "Proxy choices must be saved with risk level and rationale."
+  ]
+}

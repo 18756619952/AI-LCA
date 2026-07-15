@@ -1,0 +1,96 @@
+{
+  "description": "Configurable mapping profile for domain-level search/equivalence expansion. This is data-layer knowledge, not Python control-flow. Keep all entries auditable.",
+  "query_expansion_rules": [
+    {
+      "id": "alkaline_oxide_common_name_expansion",
+      "description": "For simple alkaline-earth metal oxides, add common industrial names where databases often index the material under the common name rather than the IUPAC-like name.",
+      "triggers": [
+        "calcium oxide"
+      ],
+      "queries": [
+        "quicklime",
+        "market for quicklime",
+        "quicklime production",
+        "quicklime, milled, loose",
+        "market for quicklime, milled, loose",
+        "burnt lime",
+        "lime production",
+        "market for lime"
+      ],
+      "audit_note": "The profile expands the search space only. Candidate acceptance is still performed by the generic contract adjudicator using activity/reference/function consistency."
+    },
+    {
+      "id": "hydrated_lime_common_name_expansion",
+      "description": "Common-name expansion for calcium hydroxide-like requests.",
+      "triggers": [
+        "calcium hydroxide"
+      ],
+      "queries": [
+        "hydrated lime",
+        "slaked lime",
+        "market for hydrated lime",
+        "calcium hydroxide production"
+      ]
+    },
+    {
+      "id": "agricultural_liming_functional_expansion",
+      "description": "Functional expansion for agricultural liming / soil pH correction contexts. Use only when the request text also contains the agricultural/soil pH role.",
+      "triggers": [
+        "calcium carbonate",
+        "soil"
+      ],
+      "queries": [
+        "soil pH raising agent, as CaCO3",
+        "market for soil pH raising agent, as CaCO3",
+        "limestone, unprocessed",
+        "market for limestone, unprocessed",
+        "limestone, crushed",
+        "agricultural lime"
+      ]
+    }
+  ],
+  "equivalence_rules": [
+    {
+      "id": "calcium_oxide_common_name_equivalence",
+      "description": "Functional/common-name candidate terms for CaO-like requests. This does not force selection; it only tells the adjudicator which candidate terms can count as explicit equivalence evidence.",
+      "triggers": [
+        "calcium oxide"
+      ],
+      "candidate_terms": [
+        "quicklime",
+        "quicklime, milled, loose",
+        "market for quicklime",
+        "burnt lime"
+      ],
+      "risk_default": "low",
+      "equivalence_basis": "chemical common-name equivalence under configurable profile"
+    },
+    {
+      "id": "calcium_hydroxide_common_name_equivalence",
+      "triggers": [
+        "calcium hydroxide"
+      ],
+      "candidate_terms": [
+        "hydrated lime",
+        "slaked lime"
+      ],
+      "risk_default": "low",
+      "equivalence_basis": "chemical common-name equivalence under configurable profile"
+    },
+    {
+      "id": "agricultural_liming_equivalence",
+      "triggers": [
+        "calcium carbonate",
+        "soil"
+      ],
+      "candidate_terms": [
+        "soil pH raising agent, as CaCO3",
+        "market for soil pH raising agent, as CaCO3",
+        "limestone, unprocessed",
+        "agricultural lime"
+      ],
+      "risk_default": "medium",
+      "equivalence_basis": "functional agricultural liming / soil pH correction equivalence"
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "profile_version": "domain_proxy_profiles_v1",
+  "description": "Category-level proxy profiles for difficult LCI inputs; no record-id-specific mapping.",
+  "families": [
+    {
+      "id": "agricultural_liming_material",
+      "description": "Soil pH correction / liming materials in agricultural foreground systems.",
+      "trigger_terms_any": [
+        "calcium carbonate",
+        "limestone",
+        "lime",
+        "caco3",
+        "soil ph",
+        "liming"
+      ],
+      "context_terms_any": [
+        "corn",
+        "farming",
+        "agriculture",
+        "soil",
+        "liming",
+        "pH"
+      ],
+      "search_terms": [
+        "soil pH raising agent as CaCO3",
+        "soil pH raising agent",
+        "market for soil pH raising agent",
+        "limestone, unprocessed",
+        "market for limestone",
+        "agricultural lime",
+        "lime"
+      ],
+      "preferred_activity_terms_any": [
+        "market for soil pH raising agent",
+        "generic market for soil pH raising agent",
+        "market for limestone",
+        "limestone",
+        "agricultural lime"
+      ],
+      "preferred_reference_terms_any": [
+        "soil pH raising agent",
+        "as CaCO3",
+        "limestone",
+        "calcium carbonate"
+      ],
+      "forbidden_terms_any": [
+        "precipitated",
+        "rare earth",
+        "cobalt production",
+        "copper",
+        "calcium nitrate",
+        "calcium ammonium nitrate",
+        "prohexadione"
+      ],
+      "risk_level": "medium",
+      "mapping_quality": "functional_proxy",
+      "min_score": 3500,
+      "audit_note": "Functional agricultural liming proxy; avoid precipitated calcium carbonate unless explicitly justified."
+    },
+    {
+      "id": "bio_fermentation_yeast_input",
+      "description": "Yeast or biological culture inputs for fermentation processes.",
+      "trigger_terms_any": [
+        "yeast",
+        "fermentation yeast",
+        "biological culture",
+        "microbial culture"
+      ],
+      "context_terms_any": [
+        "fermentation",
+        "ethanol",
+        "biological",
+        "culture",
+        "starch"
+      ],
+      "search_terms": [
+        "market for fodder yeast",
+        "fodder yeast",
+        "yeast production",
+        "fermentation yeast",
+        "microbial culture"
+      ],
+      "preferred_activity_terms_any": [
+        "market for fodder yeast",
+        "fodder yeast",
+        "yeast"
+      ],
+      "preferred_reference_terms_any": [
+        "fodder yeast",
+        "yeast"
+      ],
+      "forbidden_terms_any": [
+        "electricity",
+        "energy feed, gross",
+        "ethanol production from whey",
+        "land tenure",
+        "protein feed, 100% crude"
+      ],
+      "risk_level": "high",
+      "mapping_quality": "proxy",
+      "min_score": 3000,
+      "audit_note": "Biological fermentation-input proxy; include with high proxy risk when no fermentation yeast dataset is available.",
+      "priority": 90
+    },
+    {
+      "id": "enzyme_processing_aid",
+      "description": "Industrial enzyme inputs used as process aids, including amylase enzymes.",
+      "trigger_terms_any": [
+        "amylase",
+        "alpha amylase",
+        "gluco amylase",
+        "glucoamylase",
+        "enzyme",
+        "industrial enzyme"
+      ],
+      "context_terms_any": [
+        "fermentation",
+        "starch",
+        "hydrolysis",
+        "enzyme",
+        "conversion",
+        "process aid"
+      ],
+      "search_terms": [
+        "enzymes production",
+        "enzymes",
+        "enzyme production",
+        "industrial enzyme",
+        "enzyme preparation",
+        "amylase",
+        "alpha amylase",
+        "gluco amylase",
+        "market for enzyme",
+        "protein feed, 100% crude",
+        "generic market for protein feed",
+        "fodder yeast"
+      ],
+      "preferred_activity_terms_any": [
+        "enzymes production",
+        "enzyme production",
+        "enzymes",
+        "enzyme",
+        "amylase"
+      ],
+      "preferred_reference_terms_any": [
+        "enzymes",
+        "enzyme",
+        "amylase"
+      ],
+      "fallback_reference_terms_any": [
+        "protein feed, 100% crude",
+        "fodder yeast"
+      ],
+      "forbidden_terms_any": [
+        "bagasse",
+        "citric acid",
+        "electricity",
+        "ethanol, without water",
+        "inorganic nitrogen fertiliser",
+        "land tenure",
+        "maize starch"
+      ],
+      "risk_level": "high",
+      "mapping_quality": "proxy",
+      "min_score": 2800,
+      "audit_note": "Industrial enzyme process-aid proxy. Prefer enzyme/amylase datasets; if absent, allow high-risk proteinaceous/biotech proxy with explicit audit.",
+      "priority": 80,
+      "fallback_penalty": 2500
+    }
+  ]
+}

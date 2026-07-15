@@ -1,0 +1,29 @@
+{
+  "policy_version": "system_boundary_governance_v4_generic_no_hardcoded_product",
+  "cutoff_policy": {
+    "enabled": false,
+    "mode": "removed_no_auto_cutoff",
+    "note": "Automatic cut-off is removed. User-provided LCI rows are intentional inventory records; unresolved records remain explicit needs-attention items."
+  },
+  "allocation_policy": {
+    "mode": "none_declared",
+    "apply_allocation_factor_to_inputs": false,
+    "main_product": null,
+    "main_product_amount": null,
+    "main_product_unit": null,
+    "co_products": []
+  },
+  "excluded_flow_policy": {
+    "enabled": true,
+    "record_all_exclusions": true,
+    "include_mapping_omissions": true,
+    "include_cutoff_records": true,
+    "include_coproduct_records": true,
+    "include_biosphere_records": true
+  },
+  "biosphere_policy": {
+    "enabled": true,
+    "mode": "biosphere_candidate",
+    "require_biosphere_mapping_for_direct_emissions": true
+  }
+}

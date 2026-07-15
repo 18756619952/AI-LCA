@@ -1,0 +1,537 @@
+{
+  "schema": "unit_bridge_profiles_v1",
+  "profiles": [
+    {
+      "profile_id": "diesel_energy_to_mass_lhv_default",
+      "flow_patterns": [
+        "diesel",
+        "diesel fuel"
+      ],
+      "from_unit": "mj",
+      "to_unit": "kg",
+      "factor": 0.023255813953488372,
+      "description": "MJ to kg using default diesel LHV 43 MJ/kg.",
+      "requires_review": true
+    },
+    {
+      "profile_id": "fuel_oil_energy_to_mass_lhv_default",
+      "flow_patterns": [
+        "#2 fuel oil",
+        "fuel oil",
+        "distillate fuel oil",
+        "heating oil",
+        "heavy fuel oil",
+        "residual fuel oil",
+        "residual oil"
+      ],
+      "from_unit": "MJ",
+      "to_unit": "kg",
+      "factor": 0.023255813953488372,
+      "description": "MJ to kg using default light/distillate fuel oil LHV 43 MJ/kg. Review if source-specific fuel grade or heating value differs.",
+      "source": "configured_default_lhv_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "fuel_oil_mass_to_energy_lhv_default",
+      "flow_patterns": [
+        "#2 fuel oil",
+        "fuel oil",
+        "distillate fuel oil",
+        "heating oil",
+        "heavy fuel oil",
+        "residual fuel oil"
+      ],
+      "from_unit": "kg",
+      "to_unit": "MJ",
+      "factor": 43.0,
+      "description": "kg to MJ using default light/distillate fuel oil LHV 43 MJ/kg. Review if source-specific fuel grade or heating value differs.",
+      "source": "configured_default_lhv_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "gasoline_energy_to_mass_lhv_default",
+      "flow_patterns": [
+        "gasoline",
+        "petrol"
+      ],
+      "from_unit": "MJ",
+      "to_unit": "kg",
+      "factor": 0.022727272727272728,
+      "description": "MJ to kg using default gasoline/petrol LHV 44 MJ/kg. Review source-specific fuel grade and heating value.",
+      "source": "configured_default_lhv_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "gasoline_litre_to_mass_density_default",
+      "flow_patterns": [
+        "gasoline",
+        "petrol"
+      ],
+      "from_unit": "L",
+      "to_unit": "kg",
+      "factor": 0.74,
+      "description": "L to kg using a screening gasoline/petrol density of 0.74 kg/L. Review fuel grade, temperature, and source-specific density.",
+      "source": "configured_default_density_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "lpg_energy_to_mass_lhv_default",
+      "flow_patterns": [
+        "lpg",
+        "liquefied petroleum gas",
+        "propane"
+      ],
+      "from_unit": "MJ",
+      "to_unit": "kg",
+      "factor": 0.021551724137931036,
+      "description": "MJ to kg using default LPG LHV 46.4 MJ/kg. Review source-specific LPG composition and heating value.",
+      "source": "configured_default_lhv_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "coal_energy_to_mass_lhv_default",
+      "flow_patterns": [
+        "coal",
+        "hard coal",
+        "bituminous coal",
+        "lignite"
+      ],
+      "from_unit": "MJ",
+      "to_unit": "kg",
+      "factor": 0.04,
+      "description": "MJ to kg using a screening coal lower heating value of 25 MJ/kg. Review coal rank, moisture content, and source-specific heating value before final use.",
+      "source": "configured_default_lhv_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "coal_mass_to_energy_lhv_default",
+      "flow_patterns": [
+        "coal",
+        "hard coal",
+        "anthracite",
+        "bituminous coal",
+        "lignite"
+      ],
+      "from_unit": "kg",
+      "to_unit": "MJ",
+      "factor": 25.0,
+      "description": "kg to MJ using a screening coal lower heating value of 25 MJ/kg. Review coal rank, moisture content, and source-specific heating value.",
+      "source": "configured_default_lhv_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "coke_mass_to_energy_lhv_default",
+      "flow_patterns": [
+        "coke",
+        "coke breeze",
+        "petroleum coke"
+      ],
+      "from_unit": "kg",
+      "to_unit": "MJ",
+      "factor": 28.0,
+      "description": "kg to MJ using a screening coke lower heating value of 28 MJ/kg. Review coke type and source-specific heating value.",
+      "source": "configured_default_lhv_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "biomass_energy_to_mass_lhv_default",
+      "flow_patterns": [
+        "biomass energy",
+        "biomass",
+        "wood chips",
+        "forest residue"
+      ],
+      "from_unit": "MJ",
+      "to_unit": "kg",
+      "factor": 0.05555555555555555,
+      "description": "MJ to kg using a screening dry biomass LHV of 18 MJ/kg. Review moisture content and feedstock-specific heating value.",
+      "source": "configured_default_lhv_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "steam_mass_to_volume_specific_volume_default",
+      "flow_patterns": [
+        "steam",
+        "process steam"
+      ],
+      "from_unit": "kg",
+      "to_unit": "m3",
+      "factor": 1.673,
+      "description": "kg to m3 using a screening saturated-steam specific volume of 1.673 m3/kg at about 100 C and 1 atm. Review source-specific pressure/temperature when available.",
+      "source": "configured_default_specific_volume_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "lpg_litre_to_mass_density_default",
+      "flow_patterns": [
+        "lpg",
+        "liquefied petroleum gas",
+        "propane"
+      ],
+      "from_unit": "L",
+      "to_unit": "kg",
+      "factor": 0.54,
+      "description": "L to kg using a screening LPG density of 0.54 kg/L. Review composition, pressure, and temperature before final use.",
+      "source": "configured_default_density_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "landfill_gas_energy_to_volume_default",
+      "flow_patterns": [
+        "landfill gas",
+        "biogas"
+      ],
+      "from_unit": "MJ",
+      "to_unit": "m3",
+      "factor": 0.05,
+      "description": "MJ to m3 using a screening landfill gas/biogas heating value of 20 MJ/m3. Review methane content and reference conditions.",
+      "source": "configured_default_lhv_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "diesel_volume_to_mass_density_default",
+      "flow_patterns": [
+        "diesel",
+        "diesel fuel",
+        "market for diesel"
+      ],
+      "from_unit": "m3",
+      "to_unit": "kg",
+      "factor": 840.0,
+      "description": "m3 to kg using configurable default diesel density of 840 kg/m3. Review if fuel grade, temperature, or source-specific density differs.",
+      "source": "configured_default_density_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "diesel_litre_to_mass_density_default",
+      "flow_patterns": [
+        "diesel",
+        "diesel fuel",
+        "diesel oil",
+        "market for diesel"
+      ],
+      "from_unit": "L",
+      "to_unit": "kg",
+      "factor": 0.84,
+      "description": "L to kg using configurable default diesel density of 0.84 kg/L. Review if fuel grade, temperature, or source-specific density differs.",
+      "source": "configured_default_density_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "natural_gas_energy_to_volume_default",
+      "flow_patterns": [
+        "natural gas"
+      ],
+      "from_unit": "mj",
+      "to_unit": "m3",
+      "factor": 0.02564102564102564,
+      "description": "MJ to m3 using default 39 MJ/m3.",
+      "requires_review": true
+    },
+    {
+      "profile_id": "natural_gas_volume_to_energy_default",
+      "flow_patterns": [
+        "natural gas",
+        "gas, natural",
+        "methane-rich gas",
+        "fossil gas"
+      ],
+      "from_unit": "m3",
+      "to_unit": "MJ",
+      "factor": 39.0,
+      "description": "m3 to MJ using default 39 MJ/m3 for natural gas. Review if source-specific HHV/LHV or gas composition differs.",
+      "source": "configured_default_lhv_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "natural_gas_kj_to_volume_default",
+      "flow_patterns": [
+        "natural gas",
+        "gas, natural",
+        "methane-rich gas",
+        "fossil gas"
+      ],
+      "from_unit": "kJ",
+      "to_unit": "m3",
+      "factor": 0.00002564102564102564,
+      "description": "kJ to m3 using default 39 MJ/m3 for natural gas. Review if source-specific HHV/LHV or gas composition differs.",
+      "source": "configured_default_lhv_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "residual_fuel_oil_volume_to_energy_lhv_default",
+      "flow_patterns": [
+        "residual oil",
+        "residual fuel oil",
+        "heavy fuel oil",
+        "fuel oil"
+      ],
+      "from_unit": "m3",
+      "to_unit": "MJ",
+      "factor": 40600.0,
+      "description": "m3 to MJ using configurable residual/heavy fuel oil lower heating value of 40.6 MJ/L. Review if fuel grade, density, or heating value are source-specific.",
+      "source": "configured_default_lhv_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "residual_fuel_oil_volume_to_mass_density_default",
+      "flow_patterns": [
+        "residual oil",
+        "residual fuel oil",
+        "heavy fuel oil",
+        "fuel oil",
+        "market for heavy fuel oil"
+      ],
+      "from_unit": "m3",
+      "to_unit": "kg",
+      "factor": 960.0,
+      "description": "m3 to kg using configurable default residual/heavy fuel oil density of 960 kg/m3. Review if fuel grade, temperature, or source-specific density differs.",
+      "source": "configured_default_density_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "hydrogen_energy_to_mass_lhv_default",
+      "flow_patterns": [
+        "hydrogen"
+      ],
+      "from_unit": "mj",
+      "to_unit": "kg",
+      "factor": 0.008333333333333333,
+      "description": "MJ to kg using default hydrogen LHV 120 MJ/kg.",
+      "requires_review": true
+    },
+    {
+      "profile_id": "hexane_energy_to_mass_lhv_default",
+      "flow_patterns": [
+        "hexane",
+        "n-hexane",
+        "hydrocarbon solvent"
+      ],
+      "from_unit": "MJ",
+      "to_unit": "kg",
+      "factor": 0.022321428571428572,
+      "description": "MJ to kg using default hexane lower heating value of 44.8 MJ/kg. Use only as a reviewed screening bridge when an LCI reports hexane or hydrocarbon solvent by energy content.",
+      "source": "configured_default_lhv_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "electricity_mj_to_kwh",
+      "flow_patterns": [
+        "electricity",
+        "power"
+      ],
+      "from_unit": "mj",
+      "to_unit": "kwh",
+      "factor": 0.2777777777777778,
+      "description": "MJ to kWh using 3.6 MJ/kWh.",
+      "requires_review": false
+    },
+    {
+      "profile_id": "natural_gas_mass_to_volume_density_default",
+      "flow_patterns": [
+        "natural gas",
+        "gas, natural",
+        "methane-rich gas",
+        "fossil gas"
+      ],
+      "from_unit": "kg",
+      "to_unit": "m3",
+      "factor": 1.394700139470014,
+      "description": "kg to m3 using configurable default natural gas density 0.717 kg/m3 at reference conditions. This is provider-unit alignment, not foreground normalization; review if composition or reference conditions differ.",
+      "source": "configured_default_density_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "natural_gas_volume_to_mass_density_default",
+      "flow_patterns": [
+        "natural gas",
+        "gas, natural",
+        "methane-rich gas",
+        "fossil gas"
+      ],
+      "from_unit": "m3",
+      "to_unit": "kg",
+      "factor": 0.717,
+      "description": "m3 to kg using configurable default natural gas density 0.717 kg/m3 at reference conditions. Review if composition or reference conditions differ.",
+      "source": "configured_default_density_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "natural_gas_normal_volume_to_volume_reference_state_default",
+      "flow_patterns": [
+        "natural gas",
+        "gas, natural",
+        "methane-rich gas",
+        "fossil gas"
+      ],
+      "from_unit": "nm3",
+      "to_unit": "m3",
+      "factor": 1.0,
+      "description": "Nm3 to provider m3 using a configurable 1:1 screening reference-state alignment. Review gas reference temperature, pressure, and composition before treating this as a verified conversion.",
+      "source": "configured_screening_reference_state_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "water_volume_to_mass_density_default",
+      "flow_patterns": [
+        "water",
+        "water consumption",
+        "freshwater",
+        "process water",
+        "water, ammonia plant",
+        "water, hp steam production",
+        "cooling water",
+        "boiler feedwater"
+      ],
+      "from_unit": "m3",
+      "to_unit": "kg",
+      "factor": 1000.0,
+      "description": "m3 to kg using configurable default water density of 1000 kg/m3. Review if temperature, salinity, or dissolved solids materially differ.",
+      "source": "configured_default_density_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "water_litre_to_mass_density_default",
+      "flow_patterns": [
+        "water",
+        "water consumption",
+        "freshwater",
+        "process water",
+        "cooling water",
+        "boiler feedwater"
+      ],
+      "from_unit": "L",
+      "to_unit": "kg",
+      "factor": 1.0,
+      "description": "L to kg using configurable default water density of 1 kg/L. Review if temperature, salinity, or dissolved solids materially differ.",
+      "source": "configured_default_density_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "liquid_waste_ton_to_volume_density_default",
+      "flow_patterns": [
+        "liquid waste",
+        "wastewater",
+        "waste water",
+        "effluent"
+      ],
+      "from_unit": "ton",
+      "to_unit": "m3",
+      "factor": 1.0,
+      "description": "ton to m3 for liquid waste or wastewater using a screening density of 1000 kg/m3. Review if dissolved solids or source-specific density differs.",
+      "source": "configured_default_density_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "liquid_waste_tonne_to_volume_density_default",
+      "flow_patterns": [
+        "liquid waste",
+        "wastewater",
+        "waste water",
+        "effluent"
+      ],
+      "from_unit": "t",
+      "to_unit": "m3",
+      "factor": 1.0,
+      "description": "tonne to m3 for liquid waste or wastewater using a screening density of 1000 kg/m3. Review if dissolved solids or source-specific density differs.",
+      "source": "configured_default_density_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "dry_weight_mass_to_kg_review_default",
+      "flow_patterns": [
+        "dry weight",
+        "dry matter",
+        "soy meal",
+        "soybean meal",
+        "meal",
+        "biomass"
+      ],
+      "from_unit": "kg dry weight",
+      "to_unit": "kg",
+      "factor": 1.0,
+      "description": "kg dry weight to kg as a reviewed dry-mass alignment. Review moisture basis and provider reference product definition before final use.",
+      "source": "configured_screening_dry_mass_alignment",
+      "requires_review": true
+    },
+    {
+      "profile_id": "lubricating_oil_litre_to_mass_density_default",
+      "flow_patterns": [
+        "lubricating oil",
+        "lubricant",
+        "lubricants",
+        "oil and lubricants",
+        "oil, mineral"
+      ],
+      "from_unit": "L",
+      "to_unit": "kg",
+      "factor": 0.88,
+      "description": "L to kg using a screening lubricating/mineral oil density of 0.88 kg/L. Review lubricant grade, temperature, and source-specific density before final use.",
+      "source": "configured_default_density_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "lubricating_oil_volume_to_mass_density_default",
+      "flow_patterns": [
+        "lubricating oil",
+        "lubricant",
+        "lubricants",
+        "oil and lubricants",
+        "oil, mineral"
+      ],
+      "from_unit": "m3",
+      "to_unit": "kg",
+      "factor": 880.0,
+      "description": "m3 to kg using a screening lubricating/mineral oil density of 880 kg/m3. Review lubricant grade, temperature, and source-specific density before final use.",
+      "source": "configured_default_density_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "jet_fuel_energy_to_mass_lhv_default",
+      "flow_patterns": [
+        "jet fuel",
+        "aviation fuel",
+        "sustainable aviation fuel",
+        "fischer-tropsch jet fuel",
+        "algal hefa jet fuel"
+      ],
+      "from_unit": "MJ",
+      "to_unit": "kg",
+      "factor": 0.023255813953488372,
+      "description": "MJ to kg using configurable default jet fuel lower heating value of 43 MJ/kg. Used only as an explicit reviewed foreground conversion assumption when the LCI reports final product yield by mass but the target FU is energy-based.",
+      "source": "configured_default_lhv_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "jet_fuel_mass_to_energy_lhv_default",
+      "flow_patterns": [
+        "jet fuel",
+        "aviation fuel",
+        "sustainable aviation fuel",
+        "fischer-tropsch jet fuel",
+        "algal hefa jet fuel"
+      ],
+      "from_unit": "kg",
+      "to_unit": "MJ",
+      "factor": 43.0,
+      "description": "kg to MJ using configurable default jet fuel lower heating value of 43 MJ/kg. Review if the product uses a pathway-specific LHV.",
+      "source": "configured_default_lhv_profile",
+      "requires_review": true
+    },
+    {
+      "profile_id": "diesel_mass_to_energy_lhv_default",
+      "flow_patterns": [
+        "diesel",
+        "diesel fuel",
+        "diesel, burned",
+        "market for diesel"
+      ],
+      "from_unit": "kg",
+      "to_unit": "MJ",
+      "factor": 43.0,
+      "description": "kg to MJ using configurable default diesel lower heating value of 43 MJ/kg. Review if pathway-specific fuel properties differ.",
+      "source": "configured_default_lhv_profile",
+      "requires_review": true
+    }
+  ]
+}

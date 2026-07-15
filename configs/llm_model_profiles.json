@@ -1,0 +1,67 @@
+{
+  "profiles": {
+    "deepseek-v4-pro": {
+      "provider": "deepseek",
+      "api_key_envs": ["DEEPSEEK_API_KEY", "OPENAI_API_KEY", "DASHSCOPE_API_KEY"],
+      "export_api_key_envs": ["OPENAI_API_KEY", "DEEPSEEK_API_KEY"],
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-v4-pro",
+      "env": {
+        "OPENAI_ENABLE_THINKING": "false",
+        "LLM_DEEPSEEK_DEFAULT_THINKING": "disabled",
+        "LLM_PROVIDER_OPENAI_COMPAT_SEARCH": "0",
+        "LLM_PROVIDER_NATIVE_SEARCH_SOURCES": "1",
+        "LLM_PROVIDER_DEEPSEEK_ANTHROPIC_SEARCH": "1",
+        "LLM_PROVIDER_SEARCH_MODE": "deepseek_anthropic_web_search"
+      }
+    },
+    "qwen3.7-max": {
+      "provider": "dashscope",
+      "api_key_envs": ["DASHSCOPE_API_KEY", "QWEN_API_KEY", "OPENAI_API_KEY"],
+      "export_api_key_envs": ["OPENAI_API_KEY", "DASHSCOPE_API_KEY"],
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "model": "qwen3.7-max",
+      "env": {
+        "OPENAI_ENABLE_THINKING": "false",
+        "LLM_PROVIDER_OPENAI_COMPAT_SEARCH": "0",
+        "LLM_PROVIDER_NATIVE_SEARCH_SOURCES": "0",
+        "LLM_ENABLE_SEARCH": "0",
+        "DASHSCOPE_ENABLE_SEARCH": "0",
+        "LLM_WEB_SEARCH": "0",
+        "LLM_OPTIMIZATION_ENABLE_SEARCH": "0"
+      }
+    },
+    "qwen3-max": {
+      "provider": "dashscope",
+      "api_key_envs": ["DASHSCOPE_API_KEY", "QWEN_API_KEY", "OPENAI_API_KEY"],
+      "export_api_key_envs": ["OPENAI_API_KEY", "DASHSCOPE_API_KEY"],
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "model": "qwen3-max",
+      "env": {
+        "OPENAI_ENABLE_THINKING": "false",
+        "LLM_PROVIDER_OPENAI_COMPAT_SEARCH": "0",
+        "LLM_PROVIDER_NATIVE_SEARCH_SOURCES": "0",
+        "LLM_ENABLE_SEARCH": "0",
+        "DASHSCOPE_ENABLE_SEARCH": "0",
+        "LLM_WEB_SEARCH": "0",
+        "LLM_OPTIMIZATION_ENABLE_SEARCH": "0"
+      }
+    },
+    "gpt5.5": {
+      "provider": "openai_compatible",
+      "api_key_envs": ["GPT55_API_KEY", "GPT5_5_API_KEY", "OPENAI_API_KEY"],
+      "export_api_key_envs": ["OPENAI_API_KEY", "GPT55_API_KEY"],
+      "base_url": "https://runapi.co",
+      "model": "GPT-5.5",
+      "env": {
+        "OPENAI_ENABLE_THINKING": "false",
+        "LLM_PROVIDER_OPENAI_COMPAT_SEARCH": "0",
+        "LLM_PROVIDER_NATIVE_SEARCH_SOURCES": "0",
+        "LLM_ENABLE_SEARCH": "0",
+        "DASHSCOPE_ENABLE_SEARCH": "0",
+        "LLM_WEB_SEARCH": "0",
+        "LLM_OPTIMIZATION_ENABLE_SEARCH": "0"
+      }
+    }
+  }
+}

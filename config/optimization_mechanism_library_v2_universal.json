@@ -1,0 +1,1982 @@
+{
+  "schema_version": "optimization_mechanism_library_v2_universal",
+  "purpose": "Cross-industry, category-level optimization mechanism profiles for LLM-LCA screening.",
+  "principles": [
+    "The library covers LCI flow categories rather than product names.",
+    "Mechanisms are assigned by semantic category and foreground role.",
+    "Numerical factors are screening ranges and not verified industrial implementation claims.",
+    "Unsupported categories must be reported as missing_mechanism_profile rather than optimized by default.",
+    "Structural or composition-change mechanisms require custom materialization and human review.",
+    "Brightway2 rerun remains the numerical decision basis."
+  ],
+  "category_aliases": {
+    "process_electricity": "electricity",
+    "grid_electricity": "electricity",
+    "thermal_fuel": "fuel_or_heat",
+    "natural_gas": "fuel_or_heat",
+    "fuel_or_energy_carrier_input": "fuel_or_heat",
+    "steam": "process_heat_or_steam",
+    "process_steam": "process_heat_or_steam",
+    "heat": "process_heat_or_steam",
+    "diesel_or_liquid_fuel": "liquid_fuel",
+    "transport_service": "freight_transport",
+    "freight": "freight_transport",
+    "nutrient_input": "fertilizer_or_nutrient",
+    "fertilizer": "fertilizer_or_nutrient",
+    "pesticide": "agrochemical_or_pesticide",
+    "herbicide": "agrochemical_or_pesticide",
+    "agricultural_liming": "agricultural_liming_or_caco3",
+    "calcium_carbonate_liming": "agricultural_liming_or_caco3",
+    "industrial_enzyme": "enzyme_or_biochemical",
+    "enzyme": "enzyme_or_biochemical",
+    "biochemical_input": "enzyme_or_biochemical",
+    "commodity_chemical_input": "commodity_chemical",
+    "chemical": "commodity_chemical",
+    "base_or_alkali": "acid_or_base",
+    "caustic": "acid_or_base",
+    "specialty_additive": "surfactant_or_additive",
+    "additive": "surfactant_or_additive",
+    "plastic_or_polymer": "polymer_or_resin",
+    "resin": "polymer_or_resin",
+    "packaging": "packaging_material",
+    "steel_or_iron": "metal_input",
+    "steel": "metal_input",
+    "iron": "metal_input",
+    "aluminum": "metal_input",
+    "copper": "metal_input",
+    "cement": "cementitious_material",
+    "clinker": "cementitious_material",
+    "concrete": "cementitious_material",
+    "quicklime": "quicklime_or_calcium_oxide",
+    "quicklime_or_calcium_oxide": "quicklime_or_calcium_oxide",
+    "calcium_oxide": "quicklime_or_calcium_oxide",
+    "mineral": "mineral_input",
+    "paper": "wood_or_paper",
+    "wood": "wood_or_paper",
+    "textile": "textile_or_fiber",
+    "fiber": "textile_or_fiber",
+    "waste": "waste_treatment",
+    "solid_waste": "waste_treatment",
+    "wastewater": "wastewater_treatment",
+    "direct_emission": "biosphere_emission",
+    "emission": "biosphere_emission",
+    "elementary_flow": "biosphere_emission",
+    "refrigerant_emission": "refrigerant"
+  },
+  "categories": {
+    "electricity": {
+      "mechanisms": [
+        {
+          "mechanism_id": "electricity_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Electricity demand is a reducible process-energy hotspot. The factor range represents screening-level efficiency improvement."
+        },
+        {
+          "mechanism_id": "low_carbon_electricity_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_electricity",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Electricity supply can be replaced by lower-carbon electricity when provider-family contracts and unit compatibility are satisfied."
+        }
+      ]
+    },
+    "process_heat_or_steam": {
+      "mechanisms": [
+        {
+          "mechanism_id": "steam_or_heat_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Steam or process heat is a reducible utility hotspot through heat integration, insulation, or process-efficiency improvement."
+        },
+        {
+          "mechanism_id": "low_carbon_heat_or_steam_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_heat_or_steam",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "External steam or heat supply can be substituted by lower-carbon supply when database providers are available."
+        }
+      ]
+    },
+    "fuel_or_heat": {
+      "mechanisms": [
+        {
+          "mechanism_id": "thermal_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Thermal fuel or heat input is treated as a reducible process-energy hotspot through heat-efficiency or heat-integration improvement."
+        },
+        {
+          "mechanism_id": "low_carbon_thermal_fuel_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_thermal_fuel",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Thermal fuel supply can be substituted by a lower-carbon provider where suitable providers exist."
+        }
+      ]
+    },
+    "liquid_fuel": {
+      "mechanisms": [
+        {
+          "mechanism_id": "fuel_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Liquid fuel input is a reducible foreground energy hotspot through equipment efficiency, logistics efficiency, or operational improvement."
+        },
+        {
+          "mechanism_id": "low_carbon_liquid_fuel_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_liquid_fuel",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Liquid fuel supply can be substituted by lower-carbon fuels when provider contracts and functional equivalence are satisfied."
+        }
+      ]
+    },
+    "hydrogen": {
+      "mechanisms": [
+        {
+          "mechanism_id": "hydrogen_use_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Hydrogen input can be screened for efficiency improvement when the functional output is preserved."
+        },
+        {
+          "mechanism_id": "low_carbon_hydrogen_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_hydrogen",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Hydrogen supply can be substituted by lower-carbon hydrogen when unit and provider-family contracts are satisfied."
+        }
+      ]
+    },
+    "compressed_air_or_auxiliary_utility": {
+      "mechanisms": [
+        {
+          "mechanism_id": "auxiliary_utility_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Auxiliary utilities can be screened for efficiency improvement when they do not alter the product function."
+        }
+      ]
+    },
+    "freight_transport": {
+      "mechanisms": [
+        {
+          "mechanism_id": "transport_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Freight transport demand can be screened for logistics efficiency, load-factor improvement, route optimization, or modal efficiency."
+        },
+        {
+          "mechanism_id": "low_carbon_transport_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_transport",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Transport service can be substituted by lower-carbon transport providers when service equivalence is preserved."
+        }
+      ]
+    },
+    "fertilizer_or_nutrient": {
+      "mechanisms": [
+        {
+          "mechanism_id": "nutrient_management_reduction",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.9,
+          "central_factor": 0.8,
+          "ambitious_factor": 0.7,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Fertilizer or nutrient input is a reducible foreground hotspot. Reduction is treated as nutrient-management screening and assumes unchanged output per functional unit."
+        },
+        {
+          "mechanism_id": "low_carbon_fertilizer_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_fertilizer",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Fertilizer supply can be substituted by lower-carbon fertilizer providers when nutrient-basis equivalence is satisfied."
+        }
+      ]
+    },
+    "agrochemical_or_pesticide": {
+      "mechanisms": [
+        {
+          "mechanism_id": "precision_agrochemical_application",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.8,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Agrochemical input can be screened for precision application or integrated pest-management reduction, assuming unchanged crop output and protection function."
+        },
+        {
+          "mechanism_id": "lower_impact_agrochemical_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_impact_agrochemical",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Agrochemical supply can be substituted by lower-impact providers only when functional pest-control equivalence is reviewed."
+        }
+      ]
+    },
+    "agricultural_liming_or_caco3": {
+      "mechanisms": [
+        {
+          "mechanism_id": "liming_optimization",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Agricultural liming input can be screened for optimized application rate, assuming unchanged crop output and soil-function requirements."
+        }
+      ]
+    },
+    "biomass_feedstock": {
+      "mechanisms": [
+        {
+          "mechanism_id": "biomass_use_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Biomass feedstock use can be screened for process yield or conversion-efficiency improvement, assuming unchanged product function."
+        },
+        {
+          "mechanism_id": "lower_impact_biomass_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_impact_biomass",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Biomass supply can be substituted when feedstock function, moisture basis, and supply-chain boundary are comparable."
+        }
+      ]
+    },
+    "animal_feed": {
+      "mechanisms": [
+        {
+          "mechanism_id": "feed_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Animal feed input can be screened for feed-conversion improvement, assuming unchanged animal product output."
+        }
+      ]
+    },
+    "water_input": {
+      "mechanisms": [
+        {
+          "mechanism_id": "water_use_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.8,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Water input can be screened for process-water efficiency or recycling where product function is preserved."
+        }
+      ]
+    },
+    "commodity_chemical": {
+      "mechanisms": [
+        {
+          "mechanism_id": "chemical_use_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Commodity chemical input can be screened for dosage reduction, recovery, or process-efficiency improvement when function is preserved."
+        },
+        {
+          "mechanism_id": "lower_carbon_chemical_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_carbon_chemical",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Commodity chemical supply can be substituted by lower-carbon providers when chemical identity and unit basis are compatible."
+        }
+      ]
+    },
+    "acid_or_base": {
+      "mechanisms": [
+        {
+          "mechanism_id": "acid_base_use_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Acid or base input can be screened for neutralization optimization, recovery, or concentration management when process function is preserved."
+        },
+        {
+          "mechanism_id": "lower_carbon_acid_base_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_carbon_chemical",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Acid or base supply can be substituted by lower-carbon providers when chemical equivalence is preserved."
+        }
+      ]
+    },
+    "solvent": {
+      "mechanisms": [
+        {
+          "mechanism_id": "solvent_recovery_or_reduction",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.9,
+          "central_factor": 0.75,
+          "ambitious_factor": 0.6,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Solvent input can be screened for recovery, recycling, or loss reduction. Large reductions require review of process performance."
+        },
+        {
+          "mechanism_id": "lower_impact_solvent_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_impact_solvent",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Solvent supply can be substituted when solvent function and purity requirements are preserved."
+        }
+      ]
+    },
+    "catalyst": {
+      "mechanisms": [
+        {
+          "mechanism_id": "catalyst_use_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Catalyst input can be screened for lifetime extension or loading reduction, assuming unchanged conversion and product quality."
+        }
+      ]
+    },
+    "enzyme_or_biochemical": {
+      "mechanisms": [
+        {
+          "mechanism_id": "enzyme_dosage_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Enzyme or biochemical input can be screened for dosage efficiency, assuming unchanged conversion performance."
+        }
+      ]
+    },
+    "surfactant_or_additive": {
+      "mechanisms": [
+        {
+          "mechanism_id": "additive_use_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Specialty additives can be screened for dosage optimization only when function and quality are preserved."
+        }
+      ]
+    },
+    "refrigerant": {
+      "mechanisms": [
+        {
+          "mechanism_id": "refrigerant_leakage_reduction",
+          "mechanism_type": "direct_emission_intervention",
+          "conservative_factor": 0.9,
+          "central_factor": 0.7,
+          "ambitious_factor": 0.5,
+          "requires_function_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Refrigerant emissions can be screened for leakage reduction or recovery improvement. This applies to direct refrigerant emissions, not refrigerant production inputs."
+        },
+        {
+          "mechanism_id": "lower_gwp_refrigerant_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_gwp_refrigerant",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Refrigerant substitution requires strict functional and equipment compatibility review."
+        }
+      ]
+    },
+    "metal_input": {
+      "mechanisms": [
+        {
+          "mechanism_id": "metal_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Metal input can be screened for material efficiency, scrap reduction, or lightweighting when product function is preserved."
+        },
+        {
+          "mechanism_id": "secondary_or_low_carbon_metal_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "secondary_or_low_carbon_metal",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Metal supply can be substituted by recycled or low-carbon metal providers when material grade and function are comparable."
+        }
+      ]
+    },
+    "mineral_input": {
+      "mechanisms": [
+        {
+          "mechanism_id": "mineral_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Mineral input can be screened for material efficiency when physical performance is preserved."
+        },
+        {
+          "mechanism_id": "lower_impact_mineral_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_impact_mineral",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Mineral supply can be substituted by lower-impact providers when material function is comparable."
+        }
+      ]
+    },
+    "cementitious_material": {
+      "mechanisms": [
+        {
+          "mechanism_id": "cement_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Cementitious material input can be screened for material efficiency when structural function is preserved."
+        },
+        {
+          "mechanism_id": "clinker_ratio_or_scm_substitution",
+          "mechanism_type": "structural_or_composition_change",
+          "supported_by_current_runner": false,
+          "requires_custom_materialization": true,
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Clinker-ratio reduction or supplementary cementitious material substitution is a structural composition change and requires custom materialization, not simple amount scaling."
+        },
+        {
+          "mechanism_id": "lower_carbon_cement_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_carbon_cementitious_material",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Cementitious material supply can be substituted when strength class and functional equivalence are reviewed."
+        }
+      ]
+    },
+    "quicklime_or_calcium_oxide": {
+      "mechanisms": [
+        {
+          "mechanism_id": "lime_use_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Quicklime or calcium oxide input can be screened for process dosage efficiency when process function is preserved."
+        },
+        {
+          "mechanism_id": "lower_carbon_lime_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_carbon_lime",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Lime supply can be substituted by lower-carbon providers when chemical basis and purity are comparable."
+        }
+      ]
+    },
+    "glass_or_ceramic": {
+      "mechanisms": [
+        {
+          "mechanism_id": "glass_ceramic_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Glass or ceramic input can be screened for material efficiency when product function is preserved."
+        }
+      ]
+    },
+    "polymer_or_resin": {
+      "mechanisms": [
+        {
+          "mechanism_id": "polymer_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Polymer or resin input can be screened for material efficiency, scrap reduction, or design optimization."
+        },
+        {
+          "mechanism_id": "recycled_or_biobased_polymer_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "recycled_or_biobased_polymer",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Polymer supply can be substituted by recycled or bio-based providers when material performance is preserved."
+        }
+      ]
+    },
+    "packaging_material": {
+      "mechanisms": [
+        {
+          "mechanism_id": "packaging_lightweighting",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.8,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Packaging input can be screened for lightweighting or packaging reduction, assuming protection and logistics function are preserved."
+        },
+        {
+          "mechanism_id": "recycled_packaging_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "recycled_packaging_material",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Packaging material can be substituted by recycled or lower-impact packaging when functional protection is preserved."
+        }
+      ]
+    },
+    "wood_or_paper": {
+      "mechanisms": [
+        {
+          "mechanism_id": "wood_paper_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Wood or paper input can be screened for material efficiency or loss reduction when function is preserved."
+        },
+        {
+          "mechanism_id": "certified_or_recycled_fiber_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "certified_or_recycled_fiber",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Wood or paper supply can be substituted when material function and boundary assumptions are comparable."
+        }
+      ]
+    },
+    "textile_or_fiber": {
+      "mechanisms": [
+        {
+          "mechanism_id": "textile_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Textile or fiber input can be screened for cutting loss reduction or material efficiency."
+        }
+      ]
+    },
+    "electronic_component": {
+      "mechanisms": [
+        {
+          "mechanism_id": "electronics_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.99,
+          "central_factor": 0.97,
+          "ambitious_factor": 0.95,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Electronic components are screened conservatively for material efficiency only. Functional and quality constraints require review."
+        }
+      ]
+    },
+    "battery_material": {
+      "mechanisms": [
+        {
+          "mechanism_id": "battery_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.99,
+          "central_factor": 0.97,
+          "ambitious_factor": 0.95,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Battery material input is screened conservatively for manufacturing yield or material efficiency, with strict performance-review assumptions."
+        },
+        {
+          "mechanism_id": "lower_impact_battery_material_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_impact_battery_material",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Battery material supply can be substituted only when electrochemical function and material grade are comparable."
+        }
+      ]
+    },
+    "waste_treatment": {
+      "mechanisms": [
+        {
+          "mechanism_id": "waste_generation_reduction",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.8,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Waste generation can be screened for process yield improvement or scrap reduction."
+        },
+        {
+          "mechanism_id": "improved_waste_treatment_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "improved_waste_treatment",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Waste treatment route can be substituted when waste composition and treatment function are comparable."
+        }
+      ]
+    },
+    "wastewater_treatment": {
+      "mechanisms": [
+        {
+          "mechanism_id": "wastewater_load_reduction",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.8,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Wastewater treatment burden can be screened by reducing wastewater volume or pollutant load while preserving process function."
+        }
+      ]
+    },
+    "recycling_or_secondary_material": {
+      "mechanisms": [
+        {
+          "mechanism_id": "secondary_material_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "secondary_material",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Primary material supply can be substituted by secondary material only when functional equivalence and system-boundary treatment are reviewed."
+        }
+      ]
+    },
+    "biosphere_emission": {
+      "mechanisms": [
+        {
+          "mechanism_id": "direct_emission_mitigation",
+          "mechanism_type": "direct_emission_intervention",
+          "conservative_factor": 0.9,
+          "central_factor": 0.8,
+          "ambitious_factor": 0.7,
+          "requires_function_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Direct elementary emissions can be screened using mitigation factors, but the mechanism depends on process-specific controls."
+        }
+      ]
+    },
+    "direct_ghg_emission": {
+      "mechanisms": [
+        {
+          "mechanism_id": "direct_ghg_mitigation",
+          "mechanism_type": "direct_emission_intervention",
+          "conservative_factor": 0.9,
+          "central_factor": 0.8,
+          "ambitious_factor": 0.7,
+          "requires_function_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Direct greenhouse-gas emissions can be screened for mitigation controls, process optimization, or capture, subject to review."
+        }
+      ]
+    },
+    "direct_air_pollutant": {
+      "mechanisms": [
+        {
+          "mechanism_id": "air_pollutant_control",
+          "mechanism_type": "direct_emission_intervention",
+          "conservative_factor": 0.9,
+          "central_factor": 0.8,
+          "ambitious_factor": 0.7,
+          "requires_function_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Direct air pollutants can be screened for end-of-pipe or process-control mitigation, subject to pollutant-specific review."
+        }
+      ]
+    },
+    "direct_water_pollutant": {
+      "mechanisms": [
+        {
+          "mechanism_id": "water_pollutant_control",
+          "mechanism_type": "direct_emission_intervention",
+          "conservative_factor": 0.9,
+          "central_factor": 0.8,
+          "ambitious_factor": 0.7,
+          "requires_function_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Direct water pollutants can be screened for treatment or process-control mitigation, subject to pollutant-specific review."
+        }
+      ]
+    },
+    "co_product_output": {
+      "mechanisms": [
+        {
+          "mechanism_id": "not_optimizable_structural_record",
+          "mechanism_type": "not_optimizable",
+          "supported_by_current_runner": false,
+          "requires_user_review": true,
+          "screening_only": false,
+          "rationale_template": "Co-product or product output records should not be optimized by amount scaling. Allocation or system expansion requires separate method-level review."
+        }
+      ]
+    },
+    "foreground_connector_or_normalization_relation": {
+      "mechanisms": [
+        {
+          "mechanism_id": "not_optimizable_structural_record",
+          "mechanism_type": "not_optimizable",
+          "supported_by_current_runner": false,
+          "requires_user_review": true,
+          "screening_only": false,
+          "rationale_template": "Foreground connector or normalization relation records are structural calculation records and should not be optimized directly."
+        }
+      ]
+    },
+    "process_electricity": {
+      "mechanisms": [
+        {
+          "mechanism_id": "electricity_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Electricity demand is a reducible process-energy hotspot. The factor range represents screening-level efficiency improvement."
+        },
+        {
+          "mechanism_id": "low_carbon_electricity_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_electricity",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Electricity supply can be replaced by lower-carbon electricity when provider-family contracts and unit compatibility are satisfied."
+        }
+      ],
+      "alias_of": "electricity"
+    },
+    "grid_electricity": {
+      "mechanisms": [
+        {
+          "mechanism_id": "electricity_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Electricity demand is a reducible process-energy hotspot. The factor range represents screening-level efficiency improvement."
+        },
+        {
+          "mechanism_id": "low_carbon_electricity_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_electricity",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Electricity supply can be replaced by lower-carbon electricity when provider-family contracts and unit compatibility are satisfied."
+        }
+      ],
+      "alias_of": "electricity"
+    },
+    "thermal_fuel": {
+      "mechanisms": [
+        {
+          "mechanism_id": "thermal_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Thermal fuel or heat input is treated as a reducible process-energy hotspot through heat-efficiency or heat-integration improvement."
+        },
+        {
+          "mechanism_id": "low_carbon_thermal_fuel_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_thermal_fuel",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Thermal fuel supply can be substituted by a lower-carbon provider where suitable providers exist."
+        }
+      ],
+      "alias_of": "fuel_or_heat"
+    },
+    "natural_gas": {
+      "mechanisms": [
+        {
+          "mechanism_id": "thermal_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Thermal fuel or heat input is treated as a reducible process-energy hotspot through heat-efficiency or heat-integration improvement."
+        },
+        {
+          "mechanism_id": "low_carbon_thermal_fuel_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_thermal_fuel",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Thermal fuel supply can be substituted by a lower-carbon provider where suitable providers exist."
+        }
+      ],
+      "alias_of": "fuel_or_heat"
+    },
+    "fuel_or_energy_carrier_input": {
+      "mechanisms": [
+        {
+          "mechanism_id": "thermal_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Thermal fuel or heat input is treated as a reducible process-energy hotspot through heat-efficiency or heat-integration improvement."
+        },
+        {
+          "mechanism_id": "low_carbon_thermal_fuel_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_thermal_fuel",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Thermal fuel supply can be substituted by a lower-carbon provider where suitable providers exist."
+        }
+      ],
+      "alias_of": "fuel_or_heat"
+    },
+    "steam": {
+      "mechanisms": [
+        {
+          "mechanism_id": "steam_or_heat_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Steam or process heat is a reducible utility hotspot through heat integration, insulation, or process-efficiency improvement."
+        },
+        {
+          "mechanism_id": "low_carbon_heat_or_steam_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_heat_or_steam",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "External steam or heat supply can be substituted by lower-carbon supply when database providers are available."
+        }
+      ],
+      "alias_of": "process_heat_or_steam"
+    },
+    "process_steam": {
+      "mechanisms": [
+        {
+          "mechanism_id": "steam_or_heat_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Steam or process heat is a reducible utility hotspot through heat integration, insulation, or process-efficiency improvement."
+        },
+        {
+          "mechanism_id": "low_carbon_heat_or_steam_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_heat_or_steam",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "External steam or heat supply can be substituted by lower-carbon supply when database providers are available."
+        }
+      ],
+      "alias_of": "process_heat_or_steam"
+    },
+    "heat": {
+      "mechanisms": [
+        {
+          "mechanism_id": "steam_or_heat_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Steam or process heat is a reducible utility hotspot through heat integration, insulation, or process-efficiency improvement."
+        },
+        {
+          "mechanism_id": "low_carbon_heat_or_steam_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_heat_or_steam",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "External steam or heat supply can be substituted by lower-carbon supply when database providers are available."
+        }
+      ],
+      "alias_of": "process_heat_or_steam"
+    },
+    "diesel_or_liquid_fuel": {
+      "mechanisms": [
+        {
+          "mechanism_id": "fuel_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Liquid fuel input is a reducible foreground energy hotspot through equipment efficiency, logistics efficiency, or operational improvement."
+        },
+        {
+          "mechanism_id": "low_carbon_liquid_fuel_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_liquid_fuel",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Liquid fuel supply can be substituted by lower-carbon fuels when provider contracts and functional equivalence are satisfied."
+        }
+      ],
+      "alias_of": "liquid_fuel"
+    },
+    "transport_service": {
+      "mechanisms": [
+        {
+          "mechanism_id": "transport_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Freight transport demand can be screened for logistics efficiency, load-factor improvement, route optimization, or modal efficiency."
+        },
+        {
+          "mechanism_id": "low_carbon_transport_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_transport",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Transport service can be substituted by lower-carbon transport providers when service equivalence is preserved."
+        }
+      ],
+      "alias_of": "freight_transport"
+    },
+    "freight": {
+      "mechanisms": [
+        {
+          "mechanism_id": "transport_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Freight transport demand can be screened for logistics efficiency, load-factor improvement, route optimization, or modal efficiency."
+        },
+        {
+          "mechanism_id": "low_carbon_transport_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_transport",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Transport service can be substituted by lower-carbon transport providers when service equivalence is preserved."
+        }
+      ],
+      "alias_of": "freight_transport"
+    },
+    "nutrient_input": {
+      "mechanisms": [
+        {
+          "mechanism_id": "nutrient_management_reduction",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.9,
+          "central_factor": 0.8,
+          "ambitious_factor": 0.7,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Fertilizer or nutrient input is a reducible foreground hotspot. Reduction is treated as nutrient-management screening and assumes unchanged output per functional unit."
+        },
+        {
+          "mechanism_id": "low_carbon_fertilizer_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_fertilizer",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Fertilizer supply can be substituted by lower-carbon fertilizer providers when nutrient-basis equivalence is satisfied."
+        }
+      ],
+      "alias_of": "fertilizer_or_nutrient"
+    },
+    "fertilizer": {
+      "mechanisms": [
+        {
+          "mechanism_id": "nutrient_management_reduction",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.9,
+          "central_factor": 0.8,
+          "ambitious_factor": 0.7,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Fertilizer or nutrient input is a reducible foreground hotspot. Reduction is treated as nutrient-management screening and assumes unchanged output per functional unit."
+        },
+        {
+          "mechanism_id": "low_carbon_fertilizer_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_fertilizer",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Fertilizer supply can be substituted by lower-carbon fertilizer providers when nutrient-basis equivalence is satisfied."
+        }
+      ],
+      "alias_of": "fertilizer_or_nutrient"
+    },
+    "pesticide": {
+      "mechanisms": [
+        {
+          "mechanism_id": "precision_agrochemical_application",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.8,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Agrochemical input can be screened for precision application or integrated pest-management reduction, assuming unchanged crop output and protection function."
+        },
+        {
+          "mechanism_id": "lower_impact_agrochemical_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_impact_agrochemical",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Agrochemical supply can be substituted by lower-impact providers only when functional pest-control equivalence is reviewed."
+        }
+      ],
+      "alias_of": "agrochemical_or_pesticide"
+    },
+    "herbicide": {
+      "mechanisms": [
+        {
+          "mechanism_id": "precision_agrochemical_application",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.8,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Agrochemical input can be screened for precision application or integrated pest-management reduction, assuming unchanged crop output and protection function."
+        },
+        {
+          "mechanism_id": "lower_impact_agrochemical_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_impact_agrochemical",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Agrochemical supply can be substituted by lower-impact providers only when functional pest-control equivalence is reviewed."
+        }
+      ],
+      "alias_of": "agrochemical_or_pesticide"
+    },
+    "agricultural_liming": {
+      "mechanisms": [
+        {
+          "mechanism_id": "liming_optimization",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Agricultural liming input can be screened for optimized application rate, assuming unchanged crop output and soil-function requirements."
+        }
+      ],
+      "alias_of": "agricultural_liming_or_caco3"
+    },
+    "calcium_carbonate_liming": {
+      "mechanisms": [
+        {
+          "mechanism_id": "liming_optimization",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Agricultural liming input can be screened for optimized application rate, assuming unchanged crop output and soil-function requirements."
+        }
+      ],
+      "alias_of": "agricultural_liming_or_caco3"
+    },
+    "industrial_enzyme": {
+      "mechanisms": [
+        {
+          "mechanism_id": "enzyme_dosage_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Enzyme or biochemical input can be screened for dosage efficiency, assuming unchanged conversion performance."
+        }
+      ],
+      "alias_of": "enzyme_or_biochemical"
+    },
+    "enzyme": {
+      "mechanisms": [
+        {
+          "mechanism_id": "enzyme_dosage_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Enzyme or biochemical input can be screened for dosage efficiency, assuming unchanged conversion performance."
+        }
+      ],
+      "alias_of": "enzyme_or_biochemical"
+    },
+    "biochemical_input": {
+      "mechanisms": [
+        {
+          "mechanism_id": "enzyme_dosage_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Enzyme or biochemical input can be screened for dosage efficiency, assuming unchanged conversion performance."
+        }
+      ],
+      "alias_of": "enzyme_or_biochemical"
+    },
+    "commodity_chemical_input": {
+      "mechanisms": [
+        {
+          "mechanism_id": "chemical_use_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Commodity chemical input can be screened for dosage reduction, recovery, or process-efficiency improvement when function is preserved."
+        },
+        {
+          "mechanism_id": "lower_carbon_chemical_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_carbon_chemical",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Commodity chemical supply can be substituted by lower-carbon providers when chemical identity and unit basis are compatible."
+        }
+      ],
+      "alias_of": "commodity_chemical"
+    },
+    "chemical": {
+      "mechanisms": [
+        {
+          "mechanism_id": "chemical_use_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Commodity chemical input can be screened for dosage reduction, recovery, or process-efficiency improvement when function is preserved."
+        },
+        {
+          "mechanism_id": "lower_carbon_chemical_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_carbon_chemical",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Commodity chemical supply can be substituted by lower-carbon providers when chemical identity and unit basis are compatible."
+        }
+      ],
+      "alias_of": "commodity_chemical"
+    },
+    "base_or_alkali": {
+      "mechanisms": [
+        {
+          "mechanism_id": "acid_base_use_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Acid or base input can be screened for neutralization optimization, recovery, or concentration management when process function is preserved."
+        },
+        {
+          "mechanism_id": "lower_carbon_acid_base_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_carbon_chemical",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Acid or base supply can be substituted by lower-carbon providers when chemical equivalence is preserved."
+        }
+      ],
+      "alias_of": "acid_or_base"
+    },
+    "caustic": {
+      "mechanisms": [
+        {
+          "mechanism_id": "acid_base_use_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Acid or base input can be screened for neutralization optimization, recovery, or concentration management when process function is preserved."
+        },
+        {
+          "mechanism_id": "lower_carbon_acid_base_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_carbon_chemical",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Acid or base supply can be substituted by lower-carbon providers when chemical equivalence is preserved."
+        }
+      ],
+      "alias_of": "acid_or_base"
+    },
+    "specialty_additive": {
+      "mechanisms": [
+        {
+          "mechanism_id": "additive_use_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Specialty additives can be screened for dosage optimization only when function and quality are preserved."
+        }
+      ],
+      "alias_of": "surfactant_or_additive"
+    },
+    "additive": {
+      "mechanisms": [
+        {
+          "mechanism_id": "additive_use_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Specialty additives can be screened for dosage optimization only when function and quality are preserved."
+        }
+      ],
+      "alias_of": "surfactant_or_additive"
+    },
+    "plastic_or_polymer": {
+      "mechanisms": [
+        {
+          "mechanism_id": "polymer_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Polymer or resin input can be screened for material efficiency, scrap reduction, or design optimization."
+        },
+        {
+          "mechanism_id": "recycled_or_biobased_polymer_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "recycled_or_biobased_polymer",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Polymer supply can be substituted by recycled or bio-based providers when material performance is preserved."
+        }
+      ],
+      "alias_of": "polymer_or_resin"
+    },
+    "resin": {
+      "mechanisms": [
+        {
+          "mechanism_id": "polymer_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Polymer or resin input can be screened for material efficiency, scrap reduction, or design optimization."
+        },
+        {
+          "mechanism_id": "recycled_or_biobased_polymer_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "recycled_or_biobased_polymer",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Polymer supply can be substituted by recycled or bio-based providers when material performance is preserved."
+        }
+      ],
+      "alias_of": "polymer_or_resin"
+    },
+    "packaging": {
+      "mechanisms": [
+        {
+          "mechanism_id": "packaging_lightweighting",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.8,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Packaging input can be screened for lightweighting or packaging reduction, assuming protection and logistics function are preserved."
+        },
+        {
+          "mechanism_id": "recycled_packaging_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "recycled_packaging_material",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Packaging material can be substituted by recycled or lower-impact packaging when functional protection is preserved."
+        }
+      ],
+      "alias_of": "packaging_material"
+    },
+    "steel_or_iron": {
+      "mechanisms": [
+        {
+          "mechanism_id": "metal_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Metal input can be screened for material efficiency, scrap reduction, or lightweighting when product function is preserved."
+        },
+        {
+          "mechanism_id": "secondary_or_low_carbon_metal_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "secondary_or_low_carbon_metal",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Metal supply can be substituted by recycled or low-carbon metal providers when material grade and function are comparable."
+        }
+      ],
+      "alias_of": "metal_input"
+    },
+    "steel": {
+      "mechanisms": [
+        {
+          "mechanism_id": "metal_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Metal input can be screened for material efficiency, scrap reduction, or lightweighting when product function is preserved."
+        },
+        {
+          "mechanism_id": "secondary_or_low_carbon_metal_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "secondary_or_low_carbon_metal",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Metal supply can be substituted by recycled or low-carbon metal providers when material grade and function are comparable."
+        }
+      ],
+      "alias_of": "metal_input"
+    },
+    "iron": {
+      "mechanisms": [
+        {
+          "mechanism_id": "metal_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Metal input can be screened for material efficiency, scrap reduction, or lightweighting when product function is preserved."
+        },
+        {
+          "mechanism_id": "secondary_or_low_carbon_metal_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "secondary_or_low_carbon_metal",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Metal supply can be substituted by recycled or low-carbon metal providers when material grade and function are comparable."
+        }
+      ],
+      "alias_of": "metal_input"
+    },
+    "aluminum": {
+      "mechanisms": [
+        {
+          "mechanism_id": "metal_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Metal input can be screened for material efficiency, scrap reduction, or lightweighting when product function is preserved."
+        },
+        {
+          "mechanism_id": "secondary_or_low_carbon_metal_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "secondary_or_low_carbon_metal",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Metal supply can be substituted by recycled or low-carbon metal providers when material grade and function are comparable."
+        }
+      ],
+      "alias_of": "metal_input"
+    },
+    "copper": {
+      "mechanisms": [
+        {
+          "mechanism_id": "metal_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Metal input can be screened for material efficiency, scrap reduction, or lightweighting when product function is preserved."
+        },
+        {
+          "mechanism_id": "secondary_or_low_carbon_metal_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "secondary_or_low_carbon_metal",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Metal supply can be substituted by recycled or low-carbon metal providers when material grade and function are comparable."
+        }
+      ],
+      "alias_of": "metal_input"
+    },
+    "cement": {
+      "mechanisms": [
+        {
+          "mechanism_id": "cement_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Cementitious material input can be screened for material efficiency when structural function is preserved."
+        },
+        {
+          "mechanism_id": "clinker_ratio_or_scm_substitution",
+          "mechanism_type": "structural_or_composition_change",
+          "supported_by_current_runner": false,
+          "requires_custom_materialization": true,
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Clinker-ratio reduction or supplementary cementitious material substitution is a structural composition change and requires custom materialization, not simple amount scaling."
+        },
+        {
+          "mechanism_id": "lower_carbon_cement_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_carbon_cementitious_material",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Cementitious material supply can be substituted when strength class and functional equivalence are reviewed."
+        }
+      ],
+      "alias_of": "cementitious_material"
+    },
+    "clinker": {
+      "mechanisms": [
+        {
+          "mechanism_id": "cement_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Cementitious material input can be screened for material efficiency when structural function is preserved."
+        },
+        {
+          "mechanism_id": "clinker_ratio_or_scm_substitution",
+          "mechanism_type": "structural_or_composition_change",
+          "supported_by_current_runner": false,
+          "requires_custom_materialization": true,
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Clinker-ratio reduction or supplementary cementitious material substitution is a structural composition change and requires custom materialization, not simple amount scaling."
+        },
+        {
+          "mechanism_id": "lower_carbon_cement_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_carbon_cementitious_material",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Cementitious material supply can be substituted when strength class and functional equivalence are reviewed."
+        }
+      ],
+      "alias_of": "cementitious_material"
+    },
+    "concrete": {
+      "mechanisms": [
+        {
+          "mechanism_id": "cement_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Cementitious material input can be screened for material efficiency when structural function is preserved."
+        },
+        {
+          "mechanism_id": "clinker_ratio_or_scm_substitution",
+          "mechanism_type": "structural_or_composition_change",
+          "supported_by_current_runner": false,
+          "requires_custom_materialization": true,
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Clinker-ratio reduction or supplementary cementitious material substitution is a structural composition change and requires custom materialization, not simple amount scaling."
+        },
+        {
+          "mechanism_id": "lower_carbon_cement_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_carbon_cementitious_material",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Cementitious material supply can be substituted when strength class and functional equivalence are reviewed."
+        }
+      ],
+      "alias_of": "cementitious_material"
+    },
+    "quicklime": {
+      "mechanisms": [
+        {
+          "mechanism_id": "lime_use_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Quicklime or calcium oxide input can be screened for process dosage efficiency when process function is preserved."
+        },
+        {
+          "mechanism_id": "lower_carbon_lime_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_carbon_lime",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Lime supply can be substituted by lower-carbon providers when chemical basis and purity are comparable."
+        }
+      ],
+      "alias_of": "quicklime_or_calcium_oxide"
+    },
+    "calcium_oxide": {
+      "mechanisms": [
+        {
+          "mechanism_id": "lime_use_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Quicklime or calcium oxide input can be screened for process dosage efficiency when process function is preserved."
+        },
+        {
+          "mechanism_id": "lower_carbon_lime_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_carbon_lime",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Lime supply can be substituted by lower-carbon providers when chemical basis and purity are comparable."
+        }
+      ],
+      "alias_of": "quicklime_or_calcium_oxide"
+    },
+    "mineral": {
+      "mechanisms": [
+        {
+          "mechanism_id": "mineral_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Mineral input can be screened for material efficiency when physical performance is preserved."
+        },
+        {
+          "mechanism_id": "lower_impact_mineral_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_impact_mineral",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Mineral supply can be substituted by lower-impact providers when material function is comparable."
+        }
+      ],
+      "alias_of": "mineral_input"
+    },
+    "paper": {
+      "mechanisms": [
+        {
+          "mechanism_id": "wood_paper_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Wood or paper input can be screened for material efficiency or loss reduction when function is preserved."
+        },
+        {
+          "mechanism_id": "certified_or_recycled_fiber_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "certified_or_recycled_fiber",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Wood or paper supply can be substituted when material function and boundary assumptions are comparable."
+        }
+      ],
+      "alias_of": "wood_or_paper"
+    },
+    "wood": {
+      "mechanisms": [
+        {
+          "mechanism_id": "wood_paper_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Wood or paper input can be screened for material efficiency or loss reduction when function is preserved."
+        },
+        {
+          "mechanism_id": "certified_or_recycled_fiber_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "certified_or_recycled_fiber",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Wood or paper supply can be substituted when material function and boundary assumptions are comparable."
+        }
+      ],
+      "alias_of": "wood_or_paper"
+    },
+    "textile": {
+      "mechanisms": [
+        {
+          "mechanism_id": "textile_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Textile or fiber input can be screened for cutting loss reduction or material efficiency."
+        }
+      ],
+      "alias_of": "textile_or_fiber"
+    },
+    "fiber": {
+      "mechanisms": [
+        {
+          "mechanism_id": "textile_material_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.98,
+          "central_factor": 0.95,
+          "ambitious_factor": 0.9,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Textile or fiber input can be screened for cutting loss reduction or material efficiency."
+        }
+      ],
+      "alias_of": "textile_or_fiber"
+    },
+    "waste": {
+      "mechanisms": [
+        {
+          "mechanism_id": "waste_generation_reduction",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.8,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Waste generation can be screened for process yield improvement or scrap reduction."
+        },
+        {
+          "mechanism_id": "improved_waste_treatment_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "improved_waste_treatment",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Waste treatment route can be substituted when waste composition and treatment function are comparable."
+        }
+      ],
+      "alias_of": "waste_treatment"
+    },
+    "solid_waste": {
+      "mechanisms": [
+        {
+          "mechanism_id": "waste_generation_reduction",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.8,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Waste generation can be screened for process yield improvement or scrap reduction."
+        },
+        {
+          "mechanism_id": "improved_waste_treatment_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "improved_waste_treatment",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Waste treatment route can be substituted when waste composition and treatment function are comparable."
+        }
+      ],
+      "alias_of": "waste_treatment"
+    },
+    "wastewater": {
+      "mechanisms": [
+        {
+          "mechanism_id": "wastewater_load_reduction",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.9,
+          "ambitious_factor": 0.8,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": false,
+          "screening_only": true,
+          "rationale_template": "Wastewater treatment burden can be screened by reducing wastewater volume or pollutant load while preserving process function."
+        }
+      ],
+      "alias_of": "wastewater_treatment"
+    },
+    "direct_emission": {
+      "mechanisms": [
+        {
+          "mechanism_id": "direct_emission_mitigation",
+          "mechanism_type": "direct_emission_intervention",
+          "conservative_factor": 0.9,
+          "central_factor": 0.8,
+          "ambitious_factor": 0.7,
+          "requires_function_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Direct elementary emissions can be screened using mitigation factors, but the mechanism depends on process-specific controls."
+        }
+      ],
+      "alias_of": "biosphere_emission"
+    },
+    "emission": {
+      "mechanisms": [
+        {
+          "mechanism_id": "direct_emission_mitigation",
+          "mechanism_type": "direct_emission_intervention",
+          "conservative_factor": 0.9,
+          "central_factor": 0.8,
+          "ambitious_factor": 0.7,
+          "requires_function_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Direct elementary emissions can be screened using mitigation factors, but the mechanism depends on process-specific controls."
+        }
+      ],
+      "alias_of": "biosphere_emission"
+    },
+    "elementary_flow": {
+      "mechanisms": [
+        {
+          "mechanism_id": "direct_emission_mitigation",
+          "mechanism_type": "direct_emission_intervention",
+          "conservative_factor": 0.9,
+          "central_factor": 0.8,
+          "ambitious_factor": 0.7,
+          "requires_function_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Direct elementary emissions can be screened using mitigation factors, but the mechanism depends on process-specific controls."
+        }
+      ],
+      "alias_of": "biosphere_emission"
+    },
+    "refrigerant_emission": {
+      "mechanisms": [
+        {
+          "mechanism_id": "refrigerant_leakage_reduction",
+          "mechanism_type": "direct_emission_intervention",
+          "conservative_factor": 0.9,
+          "central_factor": 0.7,
+          "ambitious_factor": 0.5,
+          "requires_function_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Refrigerant emissions can be screened for leakage reduction or recovery improvement. This applies to direct refrigerant emissions, not refrigerant production inputs."
+        },
+        {
+          "mechanism_id": "lower_gwp_refrigerant_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "lower_gwp_refrigerant",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Refrigerant substitution requires strict functional and equipment compatibility review."
+        }
+      ],
+      "alias_of": "refrigerant"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "n2o": {
+    "aliases": ["n2o", "n2o emission", "n2o emissions", "nitrous oxide", "dinitrogen monoxide", "dinitrogen monoxide emissions"],
+    "canonical_name": "Dinitrogen monoxide",
+    "common_name": "nitrous oxide",
+    "compartment": "air",
+    "unit": "kilogram",
+    "risk_level": "low",
+    "notes": "Canonical Brightway/biosphere flow names can vary by database version; this resolver records the canonical target and relies on the existing BW2 bundle/biosphere exchange builder for the concrete database key."
+  },
+  "co2": {
+    "aliases": ["co2", "co2 emission", "co2 emissions", "carbon dioxide", "carbon dioxide emissions"],
+    "canonical_name": "Carbon dioxide, fossil",
+    "common_name": "carbon dioxide",
+    "compartment": "air",
+    "unit": "kilogram",
+    "risk_level": "medium",
+    "notes": "CO2 may be fossil, biogenic, or land transformation depending on inventory semantics; unresolved origin should be medium risk."
+  },
+  "ch4": {
+    "aliases": ["ch4", "ch4 emission", "ch4 emissions", "methane", "methane emissions"],
+    "canonical_name": "Methane, fossil",
+    "common_name": "methane",
+    "compartment": "air",
+    "unit": "kilogram",
+    "risk_level": "medium",
+    "notes": "CH4 may be fossil or biogenic depending on inventory semantics; unresolved origin should be medium risk."
+  }
+}

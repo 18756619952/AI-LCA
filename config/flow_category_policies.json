@@ -1,0 +1,95 @@
+{
+  "schema_version": "flow_category_policies_v1",
+  "principle": "Reject candidate mappings, not required inventory records. Required inventory records must proceed through direct, proxy, biosphere, or evidence-based imputation paths.",
+  "risk_levels": [
+    "none",
+    "low",
+    "medium",
+    "high",
+    "very_high",
+    "critical"
+  ],
+  "calculation_paths": {
+    "direct_database_mapping": {
+      "default_risk": "low",
+      "can_enter_bw2": true
+    },
+    "proxy_database_mapping": {
+      "default_risk": "medium",
+      "can_enter_bw2": true,
+      "requires_audit": true
+    },
+    "biosphere_flow_mapping": {
+      "default_risk": "low",
+      "can_enter_bw2": true
+    },
+    "literature_imputed_factor": {
+      "default_risk": "very_high",
+      "can_enter_bw2": false,
+      "can_enter_hybrid_calculation": true
+    },
+    "engineering_estimate_factor": {
+      "default_risk": "critical",
+      "can_enter_bw2": false,
+      "can_enter_hybrid_calculation": true
+    },
+    "structural_excluded": {
+      "default_risk": "none",
+      "can_enter_bw2": false,
+      "affects_inventory_completeness": false
+    },
+    "unresolved_required_inventory": {
+      "default_risk": "critical",
+      "can_enter_bw2": false,
+      "affects_inventory_completeness": true
+    }
+  },
+  "categories": {
+    "electricity": {
+      "required_reference_product_contains": [
+        "electricity"
+      ],
+      "preferred_activity_type": [
+        "market group",
+        "market"
+      ],
+      "required_unit": [
+        "kilowatt hour",
+        "kWh"
+      ],
+      "location_priority": [
+        "target_location",
+        "RoW",
+        "GLO"
+      ],
+      "unspecified_voltage_policy": "proxy_database_mapping_medium_risk_with_audit",
+      "do_not_silently_omit": true
+    },
+    "industrial_enzyme": {
+      "allow_generic_market_proxy": true,
+      "accepted_proxy_terms": [
+        "enzyme",
+        "enzymes"
+      ],
+      "default_calculation_path": "proxy_database_mapping",
+      "default_risk": "medium",
+      "requires_human_check": true
+    },
+    "fertilizer": {
+      "preferred_activity_type": [
+        "market",
+        "market group"
+      ],
+      "reject_candidate_terms": [
+        "manure",
+        "compost",
+        "slurry"
+      ],
+      "default_risk": "medium"
+    },
+    "biosphere_emission": {
+      "resolver": "biosphere_flow_mapping",
+      "do_not_use_technosphere_provider": true
+    }
+  }
+}

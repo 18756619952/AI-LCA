@@ -1,0 +1,330 @@
+{
+  "schema": "proxy_families_v2_category_level_dynamic_identity_anchor",
+  "description": "Category-level proxy governance for LLM-LCA mapping. Families define transferable proxy search spaces. The current record name may be used as a dynamic identity anchor inside a family, but no record-id or test-flow-specific fallback branch is encoded.",
+  "families": {
+    "industrial_enzyme": {
+      "label": "Industrial enzyme or biocatalyst input",
+      "proxy_allowed": true,
+      "acceptance_state": "proxy_review_accept",
+      "risk_level": "high",
+      "manual_review_required": true,
+      "trigger_semantic_classes": [
+        "biological_process_aid",
+        "enzyme",
+        "biocatalyst",
+        "protein_process_aid",
+        "fermentation_process_aid"
+      ],
+      "trigger_name_patterns": [
+        "\\b[a-zA-Z]+ase\\b",
+        "\\benzyme(s)?\\b",
+        "\\bbiocatalyst(s)?\\b"
+      ],
+      "search_terms": [
+        "enzyme",
+        "enzymes",
+        "industrial enzyme",
+        "enzyme production",
+        "market for enzymes"
+      ],
+      "required_candidate_terms": [
+        "enzyme",
+        "enzymes"
+      ],
+      "preferred_activity_terms": [
+        "market for",
+        "production"
+      ],
+      "forbidden_candidate_terms": [
+        "wastewater",
+        "waste treatment",
+        "sludge",
+        "metal",
+        "ore",
+        "mine",
+        "tailing",
+        "electricity",
+        "transport",
+        "packaging",
+        "infrastructure"
+      ],
+      "manual_review_reason": "Specific enzyme/process-aid input mapped to a generic enzymes dataset. Included in LCIA to avoid undercounting; manual review is required."
+    },
+    "biological_process_input": {
+      "label": "Biological process input or fermentation organism",
+      "proxy_allowed": true,
+      "acceptance_state": "proxy_review_accept",
+      "risk_level": "medium",
+      "manual_review_required": true,
+      "trigger_semantic_classes": [
+        "biological_input",
+        "microbial_input",
+        "fermentation_organism",
+        "bioprocess_input"
+      ],
+      "trigger_name_patterns": [
+        "\\byeast\\b",
+        "\\bmicroorganism(s)?\\b",
+        "\\bfermentation organism(s)?\\b"
+      ],
+      "search_terms": [
+        "microorganism",
+        "fermentation organism",
+        "microbial biomass",
+        "biomass",
+        "fermentation"
+      ],
+      "required_candidate_terms": [
+        "microorganism",
+        "microbial",
+        "biomass",
+        "fermentation",
+        "culture",
+        "yeast"
+      ],
+      "forbidden_candidate_terms": [
+        "wastewater",
+        "waste treatment",
+        "sludge",
+        "electricity",
+        "transport",
+        "packaging",
+        "metal"
+      ],
+      "manual_review_reason": "Biological process input mapped to a generic biological/fermentation proxy. Included in LCIA with proxy review required."
+    },
+    "inorganic_ph_regulator_or_bulk_mineral": {
+      "label": "Inorganic pH regulator, liming agent, or bulk mineral process chemical",
+      "proxy_allowed": true,
+      "acceptance_state": "direct_or_conservative_accept",
+      "risk_level": "high",
+      "manual_review_required": true,
+      "trigger_semantic_classes": [
+        "bulk_mineral",
+        "inorganic_process_chemical",
+        "ph_regulator",
+        "liming_agent",
+        "soil_amendment",
+        "neutralizing_agent"
+      ],
+      "trigger_name_patterns": [
+        "\\blime\\b",
+        "\\bquicklime\\b",
+        "\\blimestone\\b",
+        "\\bcarbonate\\b",
+        "\\boxide\\b",
+        "\\bhydroxide\\b",
+        "\\bph regulator\\b",
+        "\\bneutralizing agent\\b"
+      ],
+      "search_terms": [
+        "lime",
+        "quicklime",
+        "limestone",
+        "neutralising agent",
+        "neutralizing agent",
+        "liming agent"
+      ],
+      "required_candidate_terms": [
+        "lime",
+        "quicklime",
+        "limestone",
+        "oxide",
+        "carbonate",
+        "hydroxide",
+        "neutral",
+        "liming"
+      ],
+      "forbidden_candidate_terms": [
+        "wastewater",
+        "waste treatment",
+        "sludge",
+        "electricity",
+        "transport",
+        "packaging",
+        "infrastructure",
+        "metal for reuse",
+        "nmc",
+        "nmc811",
+        "nca",
+        "lithium",
+        "lithium-ion",
+        "li-ion",
+        "battery",
+        "cathode",
+        "anode",
+        "nickel manganese cobalt",
+        "nickel-manganese-cobalt",
+        "precursor",
+        "battery material"
+      ],
+      "manual_review_reason": "Inorganic pH-regulator/bulk-mineral input mapped to a chemically plausible provider. Included in LCIA to avoid undercounting; manual review is required."
+    },
+    "fertilizer_or_nutrient_compound": {
+      "label": "Fertilizer or nutrient compound",
+      "proxy_allowed": true,
+      "acceptance_state": "direct_or_conservative_accept",
+      "risk_level": "medium",
+      "manual_review_required": true,
+      "trigger_semantic_classes": [
+        "fertilizer",
+        "fertiliser",
+        "nutrient",
+        "nitrogen_source",
+        "phosphorus_source",
+        "potassium_source",
+        "agricultural_input"
+      ],
+      "trigger_name_patterns": [
+        "\\bfertilizer\\b",
+        "\\bfertiliser\\b",
+        "\\bnitrogen\\b",
+        "\\bphosphorus\\b",
+        "\\bpotassium\\b",
+        "\\bammoni",
+        "\\bnitrate\\b",
+        "\\bphosphate\\b",
+        "\\burea\\b"
+      ],
+      "search_terms": [
+        "fertiliser",
+        "fertilizer",
+        "inorganic fertiliser",
+        "nitrogen fertiliser",
+        "phosphorus fertiliser",
+        "potassium fertiliser",
+        "ammonium",
+        "nitrate",
+        "phosphate",
+        "potash"
+      ],
+      "required_candidate_terms": [
+        "fertil",
+        "nitrogen",
+        "ammonia",
+        "ammonium",
+        "nitrate",
+        "phosphate",
+        "potassium",
+        "potash",
+        "urea"
+      ],
+      "forbidden_candidate_terms": [
+        "wastewater",
+        "waste treatment",
+        "sludge",
+        "urine",
+        "application by",
+        "fertilising by",
+        "transport",
+        "packaging"
+      ],
+      "manual_review_reason": "Nutrient/fertilizer input mapped through fertilizer/nutrient proxy family. Exact identity matches may be direct-accepted; otherwise conservative review is required."
+    },
+    "generic_process_aid_or_additive": {
+      "label": "Generic process aid or minor additive",
+      "proxy_allowed": true,
+      "acceptance_state": "manual_review_conservative_accept",
+      "risk_level": "high",
+      "manual_review_required": true,
+      "trigger_semantic_classes": [
+        "process_aid",
+        "minor_additive",
+        "chemical_additive",
+        "processing_agent"
+      ],
+      "trigger_name_patterns": [
+        "\\bprocess aid\\b",
+        "\\bprocessing aid\\b",
+        "\\badditive\\b",
+        "\\bantifoam\\b",
+        "\\bdefoamer\\b"
+      ],
+      "search_terms": [
+        "chemical, organic",
+        "chemical, inorganic",
+        "additive",
+        "process chemical"
+      ],
+      "required_candidate_terms": [
+        "chemical",
+        "additive"
+      ],
+      "forbidden_candidate_terms": [
+        "wastewater",
+        "waste treatment",
+        "sludge",
+        "electricity",
+        "transport",
+        "packaging",
+        "infrastructure"
+      ],
+      "manual_review_reason": "Generic process-aid/additive proxy. Included only as high-risk conservative candidate."
+    },
+    "agrochemical_or_pesticide": {
+      "label": "Agricultural pesticide, herbicide, fungicide, or formulated plant-protection chemical",
+      "proxy_allowed": true,
+      "acceptance_state": "proxy_review_accept",
+      "risk_level": "high",
+      "manual_review_required": true,
+      "trigger_semantic_classes": [
+        "formulated_material",
+        "agrochemical",
+        "pesticide",
+        "herbicide",
+        "fungicide",
+        "insecticide",
+        "plant_protection_product",
+        "agricultural_input"
+      ],
+      "trigger_name_patterns": [
+        "\\bherbicide(s)?\\b",
+        "\\bpesticide(s)?\\b",
+        "\\bfungicide(s)?\\b",
+        "\\binsecticide(s)?\\b",
+        "\\bagrochemical(s)?\\b",
+        "plant protection"
+      ],
+      "search_terms": [
+        "herbicide",
+        "pesticide",
+        "plant protection product",
+        "agrochemical",
+        "glyphosate",
+        "atrazine",
+        "market for pesticide",
+        "pesticide production"
+      ],
+      "required_candidate_terms": [
+        "herbicide",
+        "pesticide",
+        "fungicide",
+        "insecticide",
+        "agrochemical",
+        "plant protection",
+        "glyphosate",
+        "atrazine",
+        "chemical"
+      ],
+      "preferred_activity_terms": [
+        "market for",
+        "production"
+      ],
+      "forbidden_candidate_terms": [
+        "wastewater",
+        "waste treatment",
+        "sludge",
+        "electricity",
+        "transport",
+        "packaging",
+        "infrastructure",
+        "application by",
+        "field application",
+        "emission",
+        "water",
+        "irrigation"
+      ],
+      "manual_review_reason": "Unspecified agricultural chemical mapped through a generic agrochemical/pesticide proxy family. Included in LCIA to avoid undercounting; exact active ingredient and formulation require later review."
+    }
+  }
+}

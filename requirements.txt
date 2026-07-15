@@ -1,0 +1,8 @@
+PyYAML>=6.0
+requests>=2.31
+openai>=1.0
+bw2data
+bw2calc
+bw2io
+bw2analyzer
+

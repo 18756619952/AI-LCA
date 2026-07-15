@@ -1,0 +1,105 @@
+{
+  "schema_version": "optimization_mechanism_library_v1",
+  "purpose": "Category-level, product-agnostic optimization mechanism profiles for LLM-LCA screening.",
+  "principles": [
+    "Mechanisms are assigned by semantic flow category, not by individual flow name.",
+    "Factors are screening ranges, not verified industrial implementation claims.",
+    "LLM may propose applicability notes, but numerical factors must remain within this governed library unless explicitly reviewed.",
+    "Brightway2 rerun remains the numerical decision basis."
+  ],
+  "categories": {
+    "fertilizer_or_nutrient": {
+      "mechanisms": [
+        {
+          "mechanism_id": "nutrient_management_reduction",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.90,
+          "central_factor": 0.80,
+          "ambitious_factor": 0.70,
+          "requires_function_preservation_assumption": true,
+          "requires_yield_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Fertilizer or nutrient input is a reducible foreground hotspot. Reduction is treated as nutrient-management screening and assumes unchanged output per functional unit."
+        }
+      ]
+    },
+    "electricity": {
+      "mechanisms": [
+        {
+          "mechanism_id": "electricity_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.90,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Electricity demand is treated as a reducible process-energy hotspot. The factor range represents screening-level energy-efficiency improvement."
+        },
+        {
+          "mechanism_id": "low_carbon_electricity_provider",
+          "mechanism_type": "provider_substitution",
+          "provider_family": "low_carbon_electricity",
+          "requires_user_review": true,
+          "screening_only": true,
+          "rationale_template": "Electricity supply can be replaced by a lower-carbon provider when provider-family contracts and unit compatibility are satisfied."
+        }
+      ]
+    },
+    "fuel_or_heat": {
+      "mechanisms": [
+        {
+          "mechanism_id": "thermal_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.90,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Thermal fuel or heat input is treated as a reducible process-energy hotspot. The factor range represents screening-level heat-efficiency or heat-integration improvement."
+        }
+      ]
+    },
+    "liquid_fuel": {
+      "mechanisms": [
+        {
+          "mechanism_id": "fuel_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.90,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Liquid fuel input is treated as a reducible foreground energy hotspot, usually through equipment efficiency or logistics improvement."
+        }
+      ]
+    },
+    "biosphere_emission": {
+      "mechanisms": [
+        {
+          "mechanism_id": "direct_emission_mitigation",
+          "mechanism_type": "direct_emission_intervention",
+          "conservative_factor": 0.90,
+          "central_factor": 0.80,
+          "ambitious_factor": 0.70,
+          "requires_function_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Direct elementary emissions can be screened using mitigation factors, but the mechanism must be reviewed because it may depend on process-specific controls."
+        }
+      ]
+    },
+    "freight_transport": {
+      "mechanisms": [
+        {
+          "mechanism_id": "transport_efficiency",
+          "mechanism_type": "amount_intervention",
+          "conservative_factor": 0.95,
+          "central_factor": 0.90,
+          "ambitious_factor": 0.85,
+          "requires_function_preservation_assumption": true,
+          "screening_only": true,
+          "rationale_template": "Freight transport demand can be screened for logistics efficiency, load-factor improvement, or route optimization."
+        }
+      ]
+    }
+  }
+}
