@@ -12,9 +12,7 @@ and audit reporting.
 
 ## Scope of this Repository
 
-This repository contains the model code only. Manuscript-specific validation
-data, the 24-case benchmark inputs, Supporting Information files, figures,
-questionnaires, run logs, and generated artifacts are intentionally not included.
+This repository contains the model code only.
 
 Users should provide their own LCI tables and case configuration files.
 
