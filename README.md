@@ -12,18 +12,18 @@ and audit reporting.
 
 ## Scope of this Repository
 
-This repository contains model code, an optional human-in-the-loop (HITL)
-workflow, and plotting source code. It excludes real expert submissions,
+This repository contains an integrated model, human-in-the-loop (HITL)
+review/recalculation workflow, and plotting source code. It excludes real expert submissions,
 case inventories, experimental results, licensed databases and generated figures.
 
 Users should provide their own LCI tables and case configuration files.
 
 ## HITL and Plotting
 
-Install `requirements-hitl.txt` for the expert review/recalculation workflow;
-see [HITL usage](docs/HITL.md). The optional localhost review interface is
-`scripts/hitl_web.py`. Install `requirements-plotting.txt` for the original
-drawing scripts with explicit input paths; see [plotting usage](docs/PLOTTING.md).
+The default installation below covers the core model, HITL and plotting.
+See [HITL usage](docs/HITL.md) for expert review and recalculation, and
+[plotting usage](docs/PLOTTING.md) for drawing scripts with explicit input paths.
+The optional localhost review interface is `scripts/hitl_web.py`.
 Plot inputs are not bundled: code alone cannot reproduce the manuscript data.
 `examples/make_hitl_demo.py` generates marked synthetic task inputs, never
 research evidence. Tests use synthetic fixtures and mocked services.
@@ -44,6 +44,31 @@ Install Python dependencies:
 ```bash
 pip install -r requirements.txt
 ```
+
+This single command installs dependencies for all three parts. The
+`requirements-hitl.txt` and `requirements-plotting.txt` files organize feature
+dependencies and are automatically included; users do not need to install them
+separately. For development and automated tests, use
+`pip install -r requirements-dev.txt` instead.
+
+Dependency installation does not import a background database, configure LCIA
+methods, set API credentials, or provide case data. Those must be supplied by
+the user before a full LCA run.
+
+## Workflow
+
+1. Supply an LCI table and case configuration, then run the baseline and
+   mitigation stages.
+2. Export review tasks from the resulting case model and strategy artifacts.
+   Experts submit their feedback through the HITL commands or local interface.
+3. Import feedback, create explicit revisions and resolve review decisions.
+   HITL reuses the model's optimization and LCIA modules to recalculate
+   supported changes; blocked requests remain in the audit trail.
+4. Supply the resulting tables to the plotting scripts.
+
+HITL is connected to the calculation engine, but human review is an explicit
+stage: running the main pipeline does not automatically collect feedback or
+approve a strategy. Plotting is also explicitly invoked after results exist.
 
 ## Configuration
 
@@ -104,6 +129,10 @@ src/        Core model, mapping, baseline, LCIA, and optimization modules
 config/     Rule profiles, mapping policies, unit bridges, and mechanism library
 configs/    LLM model profile configuration
 scripts/    Command-line entry points
+src/hitl/   Expert feedback, revisions, branch management and recalculation
+plotting/   Drawing scripts taking user-provided result files
+docs/       HITL and plotting input formats and commands
+examples/   Scripts generating marked synthetic demonstration inputs
 ```
 
 ## Data and Credentials

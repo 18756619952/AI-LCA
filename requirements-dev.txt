@@ -1,3 +1,2 @@
--r requirements-hitl.txt
--r requirements-plotting.txt
+-r requirements.txt
 pytest>=7.4

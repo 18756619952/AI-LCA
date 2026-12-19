@@ -6,3 +6,7 @@ bw2calc
 bw2io
 bw2analyzer
 
+# Default installation includes the integrated HITL and plotting features.
+-r requirements-hitl.txt
+-r requirements-plotting.txt
+

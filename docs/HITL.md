@@ -1,6 +1,7 @@
 # Human-in-the-loop workflow
 
-Install `pip install -r requirements-hitl.txt`. Run commands from the repository
+Install `pip install -r requirements.txt` once for the core model, HITL and
+plotting. No separate HITL installation is needed. Run commands from the repository
 root. Keep expert files and calculation inputs in a private directory outside
 Git. Submissions, revisions, explicit review resolutions and numerical execution
 are separate records. A computed result is not source verification or new

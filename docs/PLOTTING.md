@@ -1,6 +1,7 @@
 # Plotting scripts
 
-Install `pip install -r requirements-plotting.txt`. The scripts retain the
+Install `pip install -r requirements.txt` once for the core model, HITL and
+plotting. No separate plotting installation is needed. The scripts retain the
 original drawing code with explicit input/output paths. They do not call LLMs
 or calculate new LCA results. Experimental inputs and generated images are not
 bundled. Historical filenames do not guarantee numbering in every manuscript.
