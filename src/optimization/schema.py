@@ -9,6 +9,7 @@ CalculationMode = Literal[
     "database_replacement",
     "ratio_replacement",
     "fuel_switch",
+    "coupled_energy_balance",
     "transport_switch",
     "external_factor",
     "not_computable",

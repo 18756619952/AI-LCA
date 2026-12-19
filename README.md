@@ -12,9 +12,21 @@ and audit reporting.
 
 ## Scope of this Repository
 
-This repository contains the model code only.
+This repository contains model code, an optional human-in-the-loop (HITL)
+workflow, and plotting source code. It excludes real expert submissions,
+case inventories, experimental results, licensed databases and generated figures.
 
 Users should provide their own LCI tables and case configuration files.
+
+## HITL and Plotting
+
+Install `requirements-hitl.txt` for the expert review/recalculation workflow;
+see [HITL usage](docs/HITL.md). The optional localhost review interface is
+`scripts/hitl_web.py`. Install `requirements-plotting.txt` for the original
+drawing scripts with explicit input paths; see [plotting usage](docs/PLOTTING.md).
+Plot inputs are not bundled: code alone cannot reproduce the manuscript data.
+`examples/make_hitl_demo.py` generates marked synthetic task inputs, never
+research evidence. Tests use synthetic fixtures and mocked services.
 
 ## Requirements
 

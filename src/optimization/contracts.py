@@ -9,7 +9,8 @@ from .io import write_json
 from .schema import CalculationContract
 
 
-def build_contracts(*, scenario_doc: dict[str, Any], case_model: dict[str, Any], output_dir: Path) -> dict[str, Any]:
+def build_contracts(*, scenario_doc: dict[str, Any], case_model: dict[str, Any], output_dir: Path,
+                    allow_exploratory_assumptions: bool = False) -> dict[str, Any]:
     scenarios = scenario_doc.get("scenarios") or []
     records_by_id = {str(r.get("record_id") or ""): r for r in case_model.get("records") or []}
     opportunities_by_id = {
@@ -20,6 +21,11 @@ def build_contracts(*, scenario_doc: dict[str, Any], case_model: dict[str, Any],
     contracts: list[CalculationContract] = []
     for scenario in scenarios:
         if not isinstance(scenario, dict):
+            continue
+        if scenario.get('calculation_mode') == 'coupled_energy_balance':
+            from .coupled_energy import build_coupled_contract
+            contracts.append(build_coupled_contract(scenario, case_model,
+                allow_assumptions=allow_exploratory_assumptions))
             continue
         target_scope = _scenario_target_scope(scenario)
         derived_scope = _derive_target_scope_records(
@@ -139,12 +145,12 @@ def build_contracts(*, scenario_doc: dict[str, Any], case_model: dict[str, Any],
             reason = "parameter_source_claim_placeholder_or_example"
             mode = "not_computable"
             contract_type = "not_computable_contract"
-        if status == "computable" and _parameter_source_claim_explicitly_lacks_specific_source(parameter_audit):
+        if status == "computable" and not allow_exploratory_assumptions and _parameter_source_claim_explicitly_lacks_specific_source(parameter_audit):
             status = "not_computable"
             reason = "parameter_source_claim_lacks_specific_source"
             mode = "not_computable"
             contract_type = "not_computable_contract"
-        if status == "computable" and _parameter_source_claim_is_unsupported_expert_assumption(parameter_audit, mode):
+        if status == "computable" and not allow_exploratory_assumptions and _parameter_source_claim_is_unsupported_expert_assumption(parameter_audit, mode):
             status = "not_computable"
             reason = "parameter_source_claim_unsupported_expert_assumption"
             mode = "not_computable"
@@ -164,6 +170,7 @@ def build_contracts(*, scenario_doc: dict[str, Any], case_model: dict[str, Any],
             contract_type = "not_computable_contract"
         if (
             status == "computable"
+            and not allow_exploratory_assumptions
             and _assumption_only_external_factor_is_not_formally_computable(
                 mode,
                 scenario_for_contract,
@@ -176,6 +183,7 @@ def build_contracts(*, scenario_doc: dict[str, Any], case_model: dict[str, Any],
             contract_type = "not_computable_contract"
         if (
             status == "computable"
+            and not allow_exploratory_assumptions
             and _high_risk_production_route_external_factor_is_not_formally_computable(
                 mode,
                 scenario_for_contract,
@@ -186,6 +194,19 @@ def build_contracts(*, scenario_doc: dict[str, Any], case_model: dict[str, Any],
             reason = "production_route_external_factor_requires_database_replacement_or_verified_product_specific_model"
             mode = "not_computable"
             contract_type = "not_computable_contract"
+        exploratory_warnings = []
+        if allow_exploratory_assumptions:
+            source_checks = [
+                ("parameter_source_claim_lacks_specific_source", _parameter_source_claim_explicitly_lacks_specific_source(parameter_audit)),
+                ("parameter_source_claim_unsupported_expert_assumption", _parameter_source_claim_is_unsupported_expert_assumption(parameter_audit, mode)),
+                ("assumption_only_external_factor_requires_source_backed_parameter_or_database_model", _assumption_only_external_factor_is_not_formally_computable(mode, scenario_for_contract, parameter_audit)),
+                ("production_route_external_factor_requires_database_replacement_or_verified_product_specific_model", _high_risk_production_route_external_factor_is_not_formally_computable(mode, scenario_for_contract, parameter_audit)),
+            ]
+            exploratory_warnings = [reason for reason, applies in source_checks if applies]
+            params["hitl_exploratory_policy"] = {
+                "enabled": True, "unresolved_source_warnings": exploratory_warnings,
+                "scientific_approval": "NOT_GRANTED", "source_verified_by_policy": False,
+            }
         contracts.append(CalculationContract(
             contract_id=f"{scenario.get('scenario_id')}_contract",
             scenario_id=str(scenario.get("scenario_id") or ""),
@@ -1664,6 +1685,26 @@ def _choose_affected_records(
     ):
         return _product_composition_displaced_material_records(raw_affected, records_by_id)
     if target_scope in {"product_composition", "production_route"} and raw_affected:
+        if (
+            target_scope == "production_route"
+            and mode == "external_factor"
+            and _is_supplier_or_provider_upstream_factor(scenario)
+        ):
+            upstream_material_rows = [
+                rid
+                for rid in raw_affected
+                if rid in records_by_id
+                and _record_is_material_or_chemical(records_by_id[rid])
+                and (
+                    _record_matches_explicit_target_material(scenario, records_by_id[rid])
+                    or _record_matches_product_material_scope(
+                        records_by_id[rid], _scenario_text(scenario), _target_text(scenario)
+                    )
+                    or _scenario_mentions_record_material(scenario, records_by_id[rid])
+                )
+            ]
+            if upstream_material_rows:
+                return upstream_material_rows
         explicit_filtered = _filter_records_by_explicit_target_material(
             scenario,
             raw_affected,
@@ -1671,6 +1712,22 @@ def _choose_affected_records(
         )
         if explicit_filtered:
             return explicit_filtered
+        if target_scope == "production_route" and mode == "external_factor":
+            material_raw = [
+                rid
+                for rid in raw_affected
+                if rid in records_by_id
+                and _record_is_material_or_chemical(records_by_id[rid])
+                and (
+                    _record_matches_explicit_target_material(scenario, records_by_id[rid])
+                    or _record_matches_product_material_scope(
+                        records_by_id[rid], _scenario_text(scenario), _target_text(scenario)
+                    )
+                    or _scenario_mentions_record_material(scenario, records_by_id[rid])
+                )
+            ]
+            if material_raw:
+                return material_raw
         if (
             target_scope == "production_route"
             and mode == "external_factor"
@@ -2244,6 +2301,15 @@ def _record_matches_explicit_target_material(scenario: dict[str, Any], record: d
     return False
 
 
+def _scenario_mentions_record_material(scenario: dict[str, Any], record: dict[str, Any]) -> bool:
+    scenario_text = _normalize_semantic_text(_scenario_matching_text(scenario)).lower()
+    for field in ("reference_product", "flow_name"):
+        material = _normalize_semantic_text(str(record.get(field) or "")).strip().lower()
+        if len(material) >= 4 and material in scenario_text:
+            return True
+    return False
+
+
 _TARGET_MATERIAL_STOPWORDS = {
     "for",
     "from",
@@ -2751,6 +2817,13 @@ def _record_is_compatible_with_mode(mode: str, scenario: dict[str, Any], record:
     if mode == "transport_switch":
         return _record_is_transport(record)
     if mode == "external_factor":
+        if (
+            _scenario_target_scope(scenario) == "production_route"
+            and _is_supplier_or_provider_upstream_factor(scenario)
+            and _record_is_material_or_chemical(record)
+            and _scenario_mentions_record_material(scenario, record)
+        ):
+            return True
         return _record_is_external_factor_target(scenario, record)
     if mode == "ratio_replacement":
         text = _scenario_text(scenario)

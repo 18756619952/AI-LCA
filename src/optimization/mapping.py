@@ -58,6 +58,9 @@ def _map_one(contract: dict[str, Any], *, case_model: dict[str, Any], project: s
             "rejected_candidates": [],
         }
     mode = contract.get("calculation_mode")
+    if mode == 'coupled_energy_balance':
+        from .coupled_energy import map_coupled_contract
+        return map_coupled_contract(contract, case_model, project=project, database=database)
     if mode == "amount_scaling":
         return {
             "contract_id": contract.get("contract_id"),

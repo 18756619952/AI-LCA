@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import math
 from typing import Any
 
 from .flow_semantics import is_electricity_text, is_fuel_inventory_exchange, is_transport_service_exchange
@@ -386,6 +387,10 @@ def _sequential_item_compatible_with_selected(item: dict[str, Any], selected: li
         other_records = set(other.get("affected_record_ids") or [])
         if not item_records & other_records:
             continue
+        if 'coupled_energy_balance' in {item.get('calculation_mode'), other.get('calculation_mode')}:
+            # No implicit ordering with an additional intervention on the same
+            # carriers; coupled balance is compiled against explicit amounts.
+            return False
         if _both_intensity_scaling_items(item, other):
             return False
         if not (_is_intensity_scaling_item(item) or _is_intensity_scaling_item(other)):
@@ -406,12 +411,14 @@ def _items_route_or_product_conflict(left: dict[str, Any], right: dict[str, Any]
         return True
     if not (_is_material_route_transform_item(left) and _is_material_route_transform_item(right)):
         return False
-    if not _same_product_or_material_scope(left, right):
-        return False
     left_scope = str(left.get("target_scope") or "")
     right_scope = str(right.get("target_scope") or "")
     if "product_composition" in {left_scope, right_scope}:
-        return True
+        left_product = str(left.get("target_product") or "").lower().strip()
+        right_product = str(right.get("target_product") or "").lower().strip()
+        return not (left_product and right_product and left_product != right_product)
+    if not _same_product_or_material_scope(left, right):
+        return False
     left_cluster = str(left.get("route_cluster_id") or "").strip()
     right_cluster = str(right.get("route_cluster_id") or "").strip()
     if left_cluster and right_cluster and left_cluster == right_cluster:
@@ -439,8 +446,8 @@ def _same_product_or_material_scope(left: dict[str, Any], right: dict[str, Any])
         return False
     left_material = str(left.get("target_material") or "").lower().strip()
     right_material = str(right.get("target_material") or "").lower().strip()
-    if left_material and right_material and left_material == right_material:
-        return True
+    if left_material and right_material:
+        return left_material == right_material
     return bool(left_product and right_product)
 
 
@@ -784,11 +791,7 @@ def _item(
     compliance = compliance_by_sid.get(sid, {})
     relationship = relationship_by_sid.get(sid, {})
     level = _level_for_interval(result, interval) or _best_level(result)
-    affected_record_ids = (
-        result.get("affected_record_ids")
-        if isinstance(result, dict) and "affected_record_ids" in result
-        else scenario.get("affected_record_ids")
-    ) or []
+    affected_record_ids = result.get("affected_record_ids", scenario.get("affected_record_ids") or [])
     return {
         "scenario_id": sid,
         "name": scenario.get("name") or sid,
@@ -804,6 +807,8 @@ def _item(
         "baseline_total_impact": result.get("baseline_total_impact"),
         "selected_parameter_value": level.get("parameter_value") if level else None,
         "selected_parameter_multiplier": level.get("parameter_multiplier") if level else None,
+        **({'coupled_exchange_deltas': level.get('coupled_exchange_deltas'),
+            'energy_balance': level.get('energy_balance')} if result.get('calculation_mode') == 'coupled_energy_balance' else {}),
         "selected_level": level.get("label") if level else result.get("selected_level"),
         "not_computed_reason": result.get("not_computed_reason") or "",
         "calculation_basis": result.get("calculation_basis") or "",
@@ -827,6 +832,7 @@ def _item(
         "parameter_intervals": result.get("parameter_intervals") or {},
         "product_scope_baseline_impact": result.get("product_scope_baseline_impact"),
         "product_scope_factor_basis": result.get("product_scope_factor_basis"),
+        "product_quantity_for_candidate_unit": result.get("product_quantity_for_candidate_unit"),
         "target_scope": scenario.get("target_scope") or result.get("target_scope"),
         "target_product": scenario.get("target_product") or result.get("target_product"),
         "target_material": scenario.get("target_material") or result.get("target_material"),
@@ -1021,6 +1027,30 @@ def _recalculate_combined_pathway(
     project: str | None,
     database: str | None,
 ) -> dict[str, Any]:
+    unbound = [item for item in selected if not item.get("affected_record_ids")
+               and not _is_product_scope_factor_without_record_binding(item)
+               and not _is_database_product_composition_without_record_binding(item)]
+    if unbound:
+        return _unapplied_pathway(interval, baseline_total, [str(i.get("scenario_id")) for i in unbound],
+                                  "selected_strategy_has_no_executable_record_or_product_scope")
+    record_bound_external_factors = [
+        item
+        for item in selected
+        if str(item.get("calculation_mode") or "") == "external_factor"
+        and item.get("affected_record_ids")
+        and not (mapping_by_sid.get(str(item.get("scenario_id") or "")) or {}).get("activity_id")
+        and str(item.get("calculation_basis") or "").startswith(
+            ("external_or_literature_", "literature_relative_impact_factor_")
+        )
+    ]
+    if record_bound_external_factors and len(record_bound_external_factors) == len(selected):
+        return _recalculate_contribution_factor_pathway(
+            interval=interval,
+            selected=selected,
+            baseline_record_impacts=baseline_record_impacts,
+            baseline_total=baseline_total,
+        )
+
     bw2_result = _run_combined_brightway_pathway(
         interval=interval,
         selected=selected,
@@ -1030,11 +1060,29 @@ def _recalculate_combined_pathway(
         project=project,
         database=database,
     )
+    if any(i.get('calculation_mode') == 'coupled_energy_balance' for i in selected):
+        # Never disguise a failed physical balance/LCIA as percentage fallback.
+        if bw2_result.get('calculation_status') != 'computed':
+            return _unapplied_pathway(interval, baseline_total,
+                [str(i.get('scenario_id')) for i in selected],
+                bw2_result.get('reason') or 'coupled_energy_lcia_failed')
+        missing = _unapplied_strategy_ids(selected, bw2_result.get('applications') or [])
+        return _unapplied_pathway(interval, baseline_total, missing, 'coupled_energy_not_fully_applied') if missing else bw2_result
+    if any(_is_database_product_composition_without_record_binding(item) for item in selected):
+        # This intervention needs an actual product mix demand. Never replace a
+        # failed/no-op mix with an unlabelled baseline percentage calculation.
+        if bw2_result.get("calculation_status") != "computed":
+            return _unapplied_pathway(interval, baseline_total,
+                [str(i.get("scenario_id")) for i in selected],
+                bw2_result.get("reason") or "product_composition_recalculation_failed")
+        missing = _unapplied_strategy_ids(selected, bw2_result.get("applications") or [])
+        return _unapplied_pathway(interval, baseline_total, missing, "combined_strategy_not_applied") if missing else bw2_result
     has_product_scope_factor = any(_is_product_scope_factor_without_record_binding(item) for item in selected)
     if (
         bw2_result.get("calculation_status") == "computed" or bw2_result.get("status") == "computed"
     ) and not has_product_scope_factor:
-        return bw2_result
+        missing = _unapplied_strategy_ids(selected, bw2_result.get("applications") or [])
+        return _unapplied_pathway(interval, baseline_total, missing, "combined_strategy_not_applied") if missing else bw2_result
 
     current = dict(baseline_record_impacts)
     non_hotspot_remainder = baseline_total - sum(baseline_record_impacts.values())
@@ -1084,6 +1132,7 @@ def _recalculate_combined_pathway(
             **item,
             "interval": interval,
             "combined_application_status": status,
+            "record_id": ",".join(records),
             "combined_before_impact": before,
             "combined_after_impact": after,
             "combined_multiplier": multiplier,
@@ -1091,6 +1140,9 @@ def _recalculate_combined_pathway(
             "combined_impact_reduction_percent": _impact_reduction_percent(reduction, baseline_total),
         })
     final_record_total = sum(current.values())
+    missing = _unapplied_strategy_ids(selected, applications)
+    if missing:
+        return _unapplied_pathway(interval, baseline_total, missing, "combined_strategy_not_applied")
     optimized_total = final_record_total + non_hotspot_remainder
     reduction = baseline_total - optimized_total
     return {
@@ -1119,6 +1171,67 @@ def _mapping_by_scenario(results_doc: dict[str, Any]) -> dict[str, dict[str, Any
     return out
 
 
+def _recalculate_contribution_factor_pathway(
+    *,
+    interval: str,
+    selected: list[dict[str, Any]],
+    baseline_record_impacts: dict[str, float],
+    baseline_total: float,
+) -> dict[str, Any]:
+    current = dict(baseline_record_impacts)
+    applications = []
+    for item in _pathway_order(selected):
+        record_ids = [
+            str(rid)
+            for rid in item.get("affected_record_ids") or []
+            if str(rid) in current
+        ]
+        if not record_ids:
+            return {
+                "interval": interval,
+                "baseline_total_impact": baseline_total,
+                "calculation_status": "not_computed",
+                "calculation_basis": "record_bound_contribution_factor_estimate",
+                "not_computed_reason": "contribution_factor_target_record_missing_from_baseline",
+            }
+        before = sum(current[rid] for rid in record_ids)
+        multiplier = _combined_multiplier(item)
+        for record_id in record_ids:
+            current[record_id] *= multiplier
+        after = sum(current[rid] for rid in record_ids)
+        applications.append({
+            **item,
+            "interval": interval,
+            "record_id": ",".join(record_ids),
+            "combined_application_status": "applied_to_target_record_lcia_contribution",
+            "combined_before_impact": before,
+            "combined_after_impact": after,
+            "combined_multiplier": multiplier,
+            "combined_impact_reduction": before - after,
+            "combined_impact_reduction_percent": _impact_reduction_percent(
+                before - after, baseline_total
+            ),
+        })
+    optimized_total = baseline_total - sum(
+        float(row.get("combined_impact_reduction") or 0.0)
+        for row in applications
+    )
+    return {
+        "interval": interval,
+        "baseline_total_impact": baseline_total,
+        "optimized_total_impact": optimized_total,
+        "impact_reduction": baseline_total - optimized_total,
+        "impact_reduction_percent": _impact_reduction_percent(
+            baseline_total - optimized_total, baseline_total
+        ),
+        "calculation_basis": "record_bound_external_factor_on_existing_lcia_contributions",
+        "calculation_status": "computed",
+        "inventory_recalculation_performed": False,
+        "applications": applications,
+        "optimized_record_impacts": current,
+    }
+
+
 def _is_product_scope_factor_without_record_binding(item: dict[str, Any]) -> bool:
     if item.get("affected_record_ids"):
         return False
@@ -1133,6 +1246,38 @@ def _is_product_scope_factor_without_record_binding(item: dict[str, Any]) -> boo
     }
 
 
+def _is_database_product_composition_without_record_binding(item: dict[str, Any]) -> bool:
+    return (not item.get("affected_record_ids")
+            and item.get("target_scope") == "product_composition"
+            and item.get("calculation_mode") == "ratio_replacement"
+            and item.get("calculation_basis") ==
+                "product_composition_database_candidate_compared_to_baseline_material_scope_per_functional_unit")
+
+
+def _unapplied_strategy_ids(selected: list[dict[str, Any]], applications: list[dict[str, Any]]) -> list[str]:
+    applied = {str(app.get("scenario_id")) for app in applications
+               if str(app.get("combined_application_status") or "").startswith("applied")}
+    failed = {str(app.get("scenario_id")) for app in applications
+              if app.get("combined_application_status") == "not_applied"}
+    for item in selected:
+        sid = str(item.get('scenario_id'))
+        expected_records = {str(rid) for rid in item.get('affected_record_ids') or []}
+        applied_records = {rid for app in applications if str(app.get('scenario_id')) == sid
+                           and str(app.get('combined_application_status') or '').startswith('applied')
+                           for rid in str(app.get('record_id') or '').split(',') if rid}
+        if expected_records - applied_records:
+            failed.add(sid)
+    return sorted({str(item.get("scenario_id")) for item in selected} - applied | failed)
+
+
+def _unapplied_pathway(interval: str, baseline: float, ids: list[str], reason: str) -> dict[str, Any]:
+    return {"interval": interval, "baseline_total_impact": baseline,
+            "calculation_status": "not_computed", "status": "not_computed",
+            "not_computed_reason": reason, "reason": reason,
+            "unapplied_strategy_ids": ids, "applications": [],
+            "impact_reduction": None, "impact_reduction_percent": None, "optimized_total_impact": None}
+
+
 def _run_combined_brightway_pathway(
     *,
     interval: str,
@@ -1143,6 +1288,26 @@ def _run_combined_brightway_pathway(
     project: str | None,
     database: str | None,
 ) -> dict[str, Any]:
+    product_mix = [item for item in selected if _is_database_product_composition_without_record_binding(item)]
+    mix_share = 0.0
+    mix_quantity = 0.0
+    mix_candidate_key: list[str] = []
+    if product_mix:
+        if len(product_mix) != 1 or len(selected) != 1:
+            return {"status": "not_computed", "reason": "whole_product_mix_conflicts_with_other_interventions"}
+        item = product_mix[0]
+        candidate = mapping_by_sid.get(str(item.get("scenario_id"))) or {}
+        mix_candidate_key = _candidate_key(candidate, default_database=database or "")
+        try:
+            mix_share = float(item["selected_parameter_value"])
+            mix_quantity = float(item["product_quantity_for_candidate_unit"])
+            scope = float(item["product_scope_baseline_impact"])
+        except (KeyError, TypeError, ValueError):
+            return {"status": "not_computed", "reason": "product_mix_quantity_share_or_scope_missing"}
+        if not (math.isfinite(mix_share) and 0 <= mix_share <= 1 and math.isfinite(mix_quantity)
+                and mix_quantity > 0 and math.isfinite(scope)
+                and math.isclose(scope, baseline_total, rel_tol=1e-8, abs_tol=1e-7) and len(mix_candidate_key) == 2):
+            return {"status": "not_computed", "reason": "product_mix_invalid_share_quantity_candidate_or_partial_scope"}
     try:
         import bw2calc as bc
         import bw2data as bd
@@ -1221,6 +1386,7 @@ def _run_combined_brightway_pathway(
                 item=item,
                 mapping_by_sid=mapping_by_sid,
                 default_database=database,
+                record_id=rid,
             )
             for application in item_apps:
                 applications.append({
@@ -1242,6 +1408,25 @@ def _run_combined_brightway_pathway(
                 "record_id": rid,
             })
 
+    if product_mix:
+        # The existing single executor compares rPET per functional-unit mass
+        # against the whole virgin product scope. Rebuild that SAME physical
+        # mix: residual virgin inventory plus secondary product demand.
+        for exchange in exchanges[1:]:
+            exchange["amount"] *= 1.0 - mix_share
+        additive_impact_total *= 1.0 - mix_share
+        exchanges.append({"input": tuple(mix_candidate_key), "amount": mix_quantity * mix_share,
+                          "type": "technosphere", "name": "secondary product content",
+                          "record_id": "product_scope"})
+        applications.append({**product_mix[0], "interval": interval, "record_id": "product_scope",
+            "combined_application_status": "applied_as_product_composition_demand_mix",
+            "replacement_ratio": mix_share, "remaining_virgin_fraction": 1.0 - mix_share,
+            "candidate_key": mix_candidate_key, "candidate_amount": mix_quantity * mix_share,
+            "product_quantity": mix_quantity,
+            "combined_application_reason": "Residual whole-product virgin inventory and secondary product demand rebuilt per functional unit, using the single-executor scope."})
+    missing = _unapplied_strategy_ids(selected, applications)
+    if missing:
+        return {"status": "not_computed", "reason": "combined_strategy_not_applied", "unapplied_strategy_ids": missing}
     if len(exchanges) <= 1:
         return {"status": "not_computed", "reason": "no_foreground_exchanges_rebuilt"}
     try:
@@ -1282,6 +1467,9 @@ def _run_combined_brightway_pathway(
         "method": list(method),
         "additive_baseline_contribution_total": additive_impact_total,
         "applications": applications,
+        "inventory_recalculation_performed": True,
+        **({'rebuilt_foreground_exchanges': exchanges} if any(
+            i.get('calculation_mode') == 'coupled_energy_balance' for i in selected) else {}),
     }
 
 
@@ -1330,6 +1518,11 @@ def _preserve_additive_baseline_contribution(
     current = baseline_impact
     applications: list[dict[str, Any]] = []
     for item in _pathway_order(record_items):
+        if item.get('calculation_mode') == 'coupled_energy_balance':
+            applications.append({**item,'interval':interval,'record_id':record.get('record_id'),
+                'combined_application_status':'not_applied',
+                'reason':'coupled_energy_requires_actual_mapped_exchange'})
+            continue
         before = current
         multiplier = _combined_multiplier(item)
         current = current * multiplier
@@ -1371,8 +1564,12 @@ def _apply_item_to_exchange_parts(
     item: dict[str, Any],
     mapping_by_sid: dict[str, dict[str, Any]],
     default_database: str,
+    record_id: str | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     mode = item.get("calculation_mode")
+    if mode == 'coupled_energy_balance':
+        from .coupled_energy import apply_coupled_delta
+        return apply_coupled_delta(parts, item, record_id)
     multiplier = _combined_multiplier(item)
     if mode in {"amount_scaling", "external_factor"}:
         out = [{**part, "amount": float(part.get("amount") or 0) * multiplier} for part in parts]

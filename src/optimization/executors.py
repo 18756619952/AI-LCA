@@ -64,6 +64,10 @@ def _execute_one(
     if contract.get("computability_status") != "computable":
         return {**base, "calculation_status": "not_computed", "not_computed_reason": contract.get("not_computable_reason") or "contract_not_computable"}
     mode = contract.get("calculation_mode")
+    if mode == 'coupled_energy_balance':
+        from .coupled_energy import execute_coupled_contract
+        return execute_coupled_contract(contract, base=base, mapping=mapping,
+            case_model=case_model, project=project, database=database)
     if mode == "amount_scaling":
         return _execute_amount(contract, base=base, records=records, baseline_total=baseline_total)
     if mapping.get("status") == "parameter_mapped" and mode in {"database_replacement", "ratio_replacement", "fuel_switch", "transport_switch"}:

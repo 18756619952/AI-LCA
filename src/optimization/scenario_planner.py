@@ -2239,7 +2239,11 @@ def _run_strategy_parameterization_batch(
     presearch_rows: list[dict[str, Any]],
     model: str | None,
     label_prefix: str,
+    planning_context: dict[str, Any] | None = None,
 ) -> tuple[list[OptimizationScenario], dict[str, Any]]:
+    coupled_requested = planning_context is not None and bool(re.search(
+        r'热泵|heat\s+pump', json.dumps(planning_context.get('expert_submission_verbatim') or {},
+                                      ensure_ascii=False), re.I))
     payload = {
         "task": (
             "Parameterize existing LCA optimization strategy skeletons after database pre-search. "
@@ -2264,6 +2268,39 @@ def _run_strategy_parameterization_batch(
         "database_presearch_context": presearch_rows,
         "required_output_schema": _targeted_parameterization_output_schema(),
     }
+    if planning_context is not None:
+        payload["hitl_feedback_context"] = planning_context
+        if coupled_requested:
+            row_schema = payload['required_output_schema']['scenarios'][0]
+            row_schema['calculation_mode'] += '|coupled_energy_balance'
+            row_schema['parameter_set'] = {'coupled_energy_balance':{
+                'fuel_record_id':'baseline gas ID','electricity_record_id':'baseline electricity ID',
+                'combustion_record_ids':['all linked baseline combustion IDs']}}
+        payload["task"] += (
+            " This is an explicitly authorized HITL exploratory replan. "
+            "System-retrieved values, transparent derivations, and explicit system assumptions are allowed "
+            "where the expert has not fixed a value. Preserve the intervention, explicit expert ranges, "
+            "functional unit, identities, and physically correct parameter denominators. "
+            "Missing independent verification is a warning, not a reason to withhold a usable exploratory plan. "
+            "Repair the actual supplied engine errors. You may split one request into disjoint material-specific "
+            "child scenarios with IDs parent_id__suffix; every required hotspot must be covered. "
+            "Use ONLY documented calculation modes. Every numeric assumption needs a completion_ledger entry "
+            "per interval, with origin, reference, rationale, unit and denominator; never label an inferred "
+            "value as expert-provided or a model source claim as retrieved text. "
+            "Do not embed the full expert text, this prompt, or all case records in scenario text fields; "
+            "those fields drive engine semantic scope matching. Keep them precise for the affected material. "
+            "Unresolved source claims remain not_performed, human_review_required=true. "
+            "Do not write expert approval or scientific acceptance."
+        )
+        payload["required_output_schema"]["completion_ledger"] = [{
+            "scenario_id": "exact returned scenario ID", "parameter": "assumption name",
+            "interval": "conservative|central|ambitious", "value": "numeric", "unit": "unit",
+            "origin": "expert_provided|system_retrieved|system_derived|system_assumption|system_source_claim",
+            "source_reference": "immutable expert field, actual retrieved source ID/URL, derivation, or explicit assumption",
+            "rationale": "what was supplied and why; no invented measurement",
+            "denominator": "affected_record_cradle_to_gate_gwp|affected_record_quantity|other exact basis",
+            "verification_status": "not_performed",
+        }]
     strategy_search_context = _llm_evidence_context(
         label=f"{label_prefix}.evidence_context",
         task=(
@@ -2276,6 +2313,17 @@ def _run_strategy_parameterization_batch(
         max_tokens_default="1000",
     )
     payload["search_context"] = strategy_search_context
+    if planning_context is not None:
+        # Keep detailed candidate records on disk, but bound the prompt and
+        # place actionable feedback after evidence so it is not buried.
+        for row in payload["database_presearch_context"]:
+            for key in ("candidates", "accepted_candidates", "rejected_candidates"):
+                if isinstance(row.get(key), list):
+                    row[key] = row[key][:10]
+        payload["hitl_feedback_context"] = payload.pop("hitl_feedback_context")
+        trace = os.environ.get("OPTIMIZATION_PLANNER_TRACE_PATH")
+        if trace:
+            write_json(Path(trace).parent / "actual_parameterizer_payload.json", payload)
     strategy_json_search = _live_json_search_enabled("OPTIMIZATION_STRATEGY_JSON_ENABLE_SEARCH")
     data = _call_llm_json_traced(
         label=label_prefix,
@@ -2285,7 +2333,7 @@ def _run_strategy_parameterization_batch(
         enable_search=strategy_json_search,
         require_web_sources=strategy_json_search,
         timeout=int(os.environ.get("LLM_TIMEOUT_SECONDS", "240")),
-        max_tokens=int(os.environ.get("OPTIMIZATION_STRATEGY_JSON_MAX_TOKENS", "4000")),
+        max_tokens=int(os.environ.get("OPTIMIZATION_STRATEGY_JSON_MAX_TOKENS", "8000" if planning_context is not None else "4000")),
     )
     data, synthesis_audit = _synthesize_scenario_json_if_needed(
         data,
@@ -2295,8 +2343,11 @@ def _run_strategy_parameterization_batch(
         reason="source_enabled_strategy_parameterizer_response_missing_scenario_schema",
     )
 
+    if planning_context is not None and os.environ.get("OPTIMIZATION_PLANNER_TRACE_PATH"):
+        write_json(Path(os.environ["OPTIMIZATION_PLANNER_TRACE_PATH"]).parent / "raw_parameterizer_response.json", data)
     raw_rows = _scenario_rows_from_llm_data(data)
-    retries, row_errors = _scenarios_from_llm_rows(raw_rows, generated_by="llm_strategy_parameterizer")
+    retries, row_errors = _scenarios_from_llm_rows(raw_rows, generated_by="llm_strategy_parameterizer",
+        allow_coupled_energy=coupled_requested)
     for retry in retries:
         _normalize_targeted_parameter_sources(retry)
     audit = {
@@ -2312,6 +2363,9 @@ def _run_strategy_parameterization_batch(
         "json_repair_applied": bool(data.get("_json_repair_applied")),
         "policy": "every_incomplete_strategy_is_retried_after_database_presearch; llm_not_computable_is_not_final_system_computability",
     }
+    if planning_context is not None:
+        audit["hitl_completion_ledger"] = data.get("completion_ledger") or []
+        audit["hitl_exploratory_replanning"] = True
     if synthesis_audit.get("requested"):
         audit["json_synthesis_recovery"] = synthesis_audit
     if row_errors:
@@ -4003,6 +4057,7 @@ def _scenarios_from_llm_rows(
     raw_rows: list[dict[str, Any]],
     *,
     generated_by: str,
+    allow_coupled_energy: bool = False,
 ) -> tuple[list[OptimizationScenario], list[dict[str, Any]]]:
     scenarios: list[OptimizationScenario] = []
     errors: list[dict[str, Any]] = []
@@ -4018,7 +4073,7 @@ def _scenarios_from_llm_rows(
                 _enum(row.get("intervention_level"), {"process", "material", "energy", "transport", "circularity", "system"}, "system"),
                 [str(x) for x in row.get("affected_record_ids") or []],
                 str(row.get("mechanism") or ""),
-                _enum(row.get("calculation_mode"), {"amount_scaling", "database_replacement", "ratio_replacement", "fuel_switch", "transport_switch", "external_factor", "not_computable"}, "not_computable"),
+                _enum(row.get("calculation_mode"), {"amount_scaling", "database_replacement", "ratio_replacement", "fuel_switch", "transport_switch", "external_factor", "not_computable"} | ({'coupled_energy_balance'} if allow_coupled_energy else set()), "not_computable"),
                 _enum(row.get("evidence_level"), {"database_exact", "database_proxy", "literature_parameter", "assumption_only"}, "assumption_only"),
                 _enum(row.get("result_layer"), {"strict", "scenario", "exploratory"}, "exploratory"),
                 _enum(row.get("boundary_risk"), {"low", "medium", "high"}, "high"),

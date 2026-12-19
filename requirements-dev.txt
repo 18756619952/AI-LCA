@@ -1,0 +1,3 @@
+-r requirements-hitl.txt
+-r requirements-plotting.txt
+pytest>=7.4

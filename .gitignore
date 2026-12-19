@@ -10,6 +10,12 @@ archive/
 tmp/
 logs/
 output/
+private_inputs/
+results/
+data/
+demo_inputs/
+demo_run/
+.venv/
 benchmark_suite/
 audit_package_*/
 

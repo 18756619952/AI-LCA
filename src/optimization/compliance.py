@@ -74,6 +74,12 @@ def _audit_scenario(case_model: dict[str, Any], scenario: dict[str, Any], contra
     headline = "central_interval"
     reasons: list[str] = []
 
+    if mode == 'coupled_energy_balance':
+        equivalence = 'qualified'
+        boundary = 'qualified'
+        headline = 'exploratory_only'
+        reasons.append('Coupled gas-down/electricity-up heat balance retains the functional unit; stage allocation, useful heat, COP and supply temperature require explicit applicability review. No scientific approval is created by execution.')
+
     if pure_geo:
         headline = "exploratory_only"
         relationship_hint = "sensitivity"
@@ -154,13 +160,17 @@ def _audit_scenario(case_model: dict[str, Any], scenario: dict[str, Any], contra
             headline = "ambitious_interval" if headline != "exploratory_only" else headline
             reasons.append("LLM-proposed provider replacement without exact database evidence is treated as ambitious/sensitivity, not central.")
 
-    if _is_recycled_content_scenario(mode, text):
+    recycled_content = _is_recycled_content_scenario(mode, text)
+    allocation_text = _blob(text, scenario.get("allocation_assumption"))
+    if recycled_content:
         boundary = "qualified"
-        allocation = "qualified" if _has_any(text, ["cut-off", "substitution", "avoided burden", "allocation", "credit"]) else "fail"
+        allocation = "qualified" if _has_any(allocation_text, ["cut-off", "cutoff", "substitution", "avoided burden", "allocation", "credit"]) else "fail"
         boundary_change = "foreground_and_recycling_boundary"
         equivalence = "qualified"
         relationship_hint = "mutually_exclusive"
-        headline = _recycled_headline(evidence_level, allocation=allocation, missing_parameter=missing_parameter)
+        # Derive failure eligibility only after all methodology fields are final.
+        # Otherwise a later legitimate field resolution leaves a stale exclusion.
+        headline = _recycled_headline(evidence_level, allocation="qualified", missing_parameter=False)
         if _strong_recycled_or_transformational_claim(scenario, assumptions, text):
             headline = "ambitious_interval" if headline != "exploratory_only" else headline
             reasons.append("Full or near-full recycled/secondary substitution is treated as an ambitious branch unless externally verified and case-specific.")
@@ -199,10 +209,6 @@ def _audit_scenario(case_model: dict[str, Any], scenario: dict[str, Any], contra
         headline = "ambitious_interval" if headline != "exploratory_only" else headline
         reasons.append("High boundary risk excludes the scenario from conservative results.")
 
-    if fu == "fail" or boundary == "fail" or allocation == "fail" or equivalence == "fail":
-        headline = "exploratory_only"
-        reasons.append("Methodology compliance failed for at least one required LCA condition.")
-
     if missing_parameter:
         headline = "exploratory_only"
         reasons.append("Required parameter is missing; scenario is not computable.")
@@ -220,8 +226,13 @@ def _audit_scenario(case_model: dict[str, Any], scenario: dict[str, Any], contra
         boundary_change = str(scenario.get("expected_boundary_change"))
     if scenario.get("functional_equivalence_claim") and equivalence == "weak":
         equivalence = "qualified"
-    if scenario.get("allocation_assumption") and allocation == "fail":
-        allocation = "qualified"
+    if recycled_content and allocation != "fail" and not _has_any(allocation_text, ["cut-off", "cutoff", "substitution", "avoided burden", "allocation", "credit"]):
+        allocation = "fail"
+        reasons.append("A recycling allocation claim requires a declared allocation treatment.")
+    if recycled_content and allocation == "not_applicable":
+        # A planner claim cannot erase recycling allocation requirements.
+        allocation = "qualified" if _has_any(allocation_text, ["cut-off", "cutoff", "substitution", "avoided burden", "allocation", "credit"]) else "fail"
+        reasons.append("Recycling allocation is applicable; the declared treatment is reviewed instead of accepting a not_applicable claim.")
     if headline == "conservative_bound" and not _conservative_methodology_pass(
         fu=fu,
         boundary=boundary,
@@ -232,6 +243,7 @@ def _audit_scenario(case_model: dict[str, Any], scenario: dict[str, Any], contra
         reasons.append("Conservative eligibility requires strict pass/exact methodology consistency; qualified route or boundary changes are reported in the central interval.")
     if fu == "fail" or boundary == "fail" or allocation == "fail" or equivalence == "fail":
         headline = "exploratory_only"
+        reasons.append("Methodology compliance failed for at least one required LCA condition.")
     return {
         "scenario_id": scenario.get("scenario_id"),
         "name": scenario.get("name"),
@@ -255,6 +267,7 @@ def _audit_scenario(case_model: dict[str, Any], scenario: dict[str, Any], contra
         "allocation_assumption": scenario.get("allocation_assumption") or "",
         "functional_equivalence_claim": scenario.get("functional_equivalence_claim") or "",
         "review_notes": " ".join(reasons),
+        "methodology_state_version": "final_fields_before_failure_eligibility_v2",
     }
 
 
